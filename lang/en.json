@@ -36,6 +36,9 @@
       },
       "ActiveMood": {
         "Name": "Active mood"
+      },
+      "Palette": {
+        "Name": "GM palette position"
       }
     },
     "Keybindings": {
@@ -216,6 +219,42 @@
           "blood": "Blood",
           "dream": "Dream"
         }
+      }
+    },
+    "Palette": {
+      "Title": "GM palette",
+      "Drag": "Drag to move",
+      "Collapse": "Collapse the palette",
+      "Expand": "Expand the palette",
+      "Exit": "Exit stage view (Shift + S returns)",
+      "Filter": "Filter",
+      "scenes": {
+        "Title": "Scenes",
+        "Navigation": "Navigation",
+        "Other": "Other scenes",
+        "Activate": "Move everyone to this scene",
+        "View": "View it yourself, without moving the players",
+        "Stage": "Stage scene"
+      },
+      "moods": {
+        "Title": "Moods",
+        "All": "All moods…",
+        "AllWithOthers": "All moods ({count} more in other scenes)…"
+      },
+      "music": {
+        "Title": "Music",
+        "Play": "Play the whole playlist",
+        "Stop": "Stop this playlist",
+        "Tracks": "Show tracks",
+        "StopAll": "Stop all",
+        "Empty": "No playlists in this world."
+      },
+      "party": {
+        "Title": "Party strip",
+        "OnStrip": "On the strip",
+        "Add": "Add to the strip",
+        "AddOne": "Add to the party strip",
+        "None": "Nobody is on the strip."
       }
     }
   }

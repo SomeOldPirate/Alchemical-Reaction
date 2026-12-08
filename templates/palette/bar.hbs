@@ -1,0 +1,23 @@
+<div class="ar-palette-bar" role="toolbar" aria-label="{{localize "ALCHEMICAL_REACTION.Palette.Title"}}">
+  <span class="ar-palette-grip" data-drag data-tooltip="{{localize "ALCHEMICAL_REACTION.Palette.Drag"}}">
+    <i class="fa-solid fa-grip-vertical" inert></i>
+  </span>
+  {{#unless collapsed}}
+  {{#each buttons}}
+  <button type="button" class="ar-palette-button {{#if open}}ar-open{{/if}}" data-action="togglePanel" data-panel="{{id}}"
+          aria-pressed="{{#if open}}true{{else}}false{{/if}}"
+          data-tooltip="{{localize label}}" aria-label="{{localize label}}">
+    <i class="{{icon}}" inert></i>
+  </button>
+  {{/each}}
+  <button type="button" class="ar-palette-button ar-palette-exit" data-action="exitStage"
+          data-tooltip="{{localize "ALCHEMICAL_REACTION.Palette.Exit"}}" aria-label="{{localize "ALCHEMICAL_REACTION.Palette.Exit"}}">
+    <i class="fa-solid fa-right-from-bracket" inert></i>
+  </button>
+  {{/unless}}
+  <button type="button" class="ar-palette-button ar-palette-collapse" data-action="toggleCollapsed"
+          data-tooltip="{{#if collapsed}}{{localize "ALCHEMICAL_REACTION.Palette.Expand"}}{{else}}{{localize "ALCHEMICAL_REACTION.Palette.Collapse"}}{{/if}}"
+          aria-label="{{#if collapsed}}{{localize "ALCHEMICAL_REACTION.Palette.Expand"}}{{else}}{{localize "ALCHEMICAL_REACTION.Palette.Collapse"}}{{/if}}">
+    <i class="fa-solid {{#if collapsed}}fa-chevron-right{{else}}fa-chevron-left{{/if}}" inert></i>
+  </button>
+</div>

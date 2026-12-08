@@ -17,7 +17,8 @@ export const SETTINGS = Object.freeze({
   PARTY_ROSTER: "partyRoster",
   STRIP_COLLAPSED: "stripCollapsed",
   MOODS: "moods",
-  ACTIVE_MOOD: "activeMood"
+  ACTIVE_MOOD: "activeMood",
+  PALETTE: "palette"
 });
 
 /** Path helper for files inside the module folder. */

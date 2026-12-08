@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.6.0 — Round 6: GM palette
+
+- **GM palette** (`scripts/palette/`): frameless ApplicationV2 toolbar for the GM on the stage,
+  inserted above the stage and party strip and below Foundry's interface and windows. Buttons
+  for scenes, moods, music, party strip and exit stage; each opens a panel where the common
+  action is one click.
+  - Scenes: `Scene#activate` on click, `Scene#view` from the eye button.
+  - Moods: apply, Save current, Clear, and the full mood list.
+  - Music: `Playlist#playAll` / `stopAll` per playlist, `playSound` / `stopSound` per track,
+    Stop all.
+  - Party strip: add and remove actors, collapse the strip.
+- Draggable by its grip and collapsible; position and collapsed state are a user-scoped
+  setting, so they follow the GM between browsers. The palette stays inside the window and
+  its panels open towards the middle of the screen.
+- Panels redraw on scene, playlist, sound, actor, mood and roster changes from any source,
+  keeping the filter text and focus. Escape closes the panel.
+- **Manifest links** in `module.json` (`url`, `manifest`, `download`, `bugs`, `readme`,
+  `changelog`) and a release workflow that attaches `module.json` and the zip to each
+  published GitHub release.
+
 ## 0.5.0 — Round 5: moods
 
 - **Mood library** (`scripts/moods/data.js`): a world setting typed by a DataModel, so every

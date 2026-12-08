@@ -11,6 +11,7 @@ import { MoodLibrary, getMoods } from "./moods/data.js";
 import { applyMood, clearMood, saveCurrentAsMood } from "./moods/apply.js";
 import { MoodManager } from "./moods/manager.js";
 import { MoodEditor } from "./moods/editor.js";
+import { GMPalette } from "./palette/palette.js";
 
 const L = "ALCHEMICAL_REACTION";
 
@@ -19,6 +20,9 @@ let stageView = null;
 
 /** The party strip, while the stage is showing. */
 let partyStrip = null;
+
+/** The GM palette, while a GM is on the stage. */
+let palette = null;
 
 /** The scene the canvas showed last, to tell a scene change from a redraw. */
 let previousSceneId = null;
@@ -75,8 +79,8 @@ async function refreshStage({ titleCard = false, moodChanged = false } = {}) {
   document.body.classList.toggle(BODY_CLASSES.HIDE_SIDEBAR, hideSidebar);
 
   if ( !show ) {
-    const closing = [partyStrip, stageView];
-    partyStrip = stageView = null;
+    const closing = [palette, partyStrip, stageView];
+    palette = partyStrip = stageView = null;
     await Promise.all(closing.map(app => app?.close({ animate: false })));
     return;
   }
@@ -84,6 +88,11 @@ async function refreshStage({ titleCard = false, moodChanged = false } = {}) {
   if ( !stageView.rendered ) await stageView.render({ force: true });
   partyStrip ??= new PartyStrip();
   if ( !partyStrip.rendered ) await partyStrip.render({ force: true });
+  if ( game.user.isGM ) {
+    palette ??= new GMPalette({ onExit: () => toggleStage(false) });
+    if ( !palette.rendered ) await palette.render({ force: true });
+    else palette.refresh("scenes");
+  }
   await stageView?.showScene(scene, { titleCard, moodChanged });
 }
 
@@ -149,7 +158,10 @@ function registerSettings() {
     config: false,
     type: Object,
     default: { added: [], removed: [], order: [] },
-    onChange: () => partyStrip?.renderStrip()
+    onChange: () => {
+      partyStrip?.renderStrip();
+      palette?.refresh("party");
+    }
   });
 
   game.settings.register(MODULE_ID, SETTINGS.STRIP_COLLAPSED, {
@@ -161,6 +173,7 @@ function registerSettings() {
     onChange: () => {
       partyStrip?.applyCollapsed();
       if ( partyStrip?.rendered ) partyStrip.render({ parts: ["controls"] });
+      palette?.refresh("party");
     }
   });
 
@@ -174,6 +187,7 @@ function registerSettings() {
       refreshStage();
       MoodManager.refresh();
       MoodEditor.refreshAll();
+      palette?.refresh("moods");
     }
   });
 
@@ -188,7 +202,17 @@ function registerSettings() {
     onChange: value => {
       refreshStage({ moodChanged: !!value?.moodId });
       MoodManager.refresh();
+      palette?.refresh("moods");
     }
+  });
+
+  // Where the GM palette sits and whether it is collapsed, remembered for each user.
+  game.settings.register(MODULE_ID, SETTINGS.PALETTE, {
+    name: `${L}.Settings.Palette.Name`,
+    scope: "user",
+    config: false,
+    type: Object,
+    default: { left: null, top: null, collapsed: false }
   });
 
   game.settings.registerMenu(MODULE_ID, "mappingEditor", {
@@ -293,6 +317,13 @@ Hooks.on("updateScene", (scene, changes) => {
   if ( ("flags" in changes) || ("name" in changes) || ("navName" in changes) ) refreshStage();
 });
 
+// The palette's scene and music lists follow every change, from any source.
+for ( const action of ["create", "update", "delete"] ) {
+  Hooks.on(`${action}Scene`, () => palette?.refresh("scenes"));
+  Hooks.on(`${action}Playlist`, () => palette?.refresh("music"));
+  Hooks.on(`${action}PlaylistSound`, () => palette?.refresh("music"));
+}
+
 Hooks.on("updateLevel", level => {
   if ( level.parent?.id === game.scenes.viewed?.id ) refreshStage();
 });
@@ -320,8 +351,8 @@ Hooks.on("getSceneControlButtons", controls => {
 
 // Changes from any source (sheet, macro, another module) arrive through these hooks.
 Hooks.on("updateActor", (actor, changes) => partyStrip?.onActorUpdated(actor, changes));
-Hooks.on("createActor", () => partyStrip?.renderStrip());
-Hooks.on("deleteActor", () => partyStrip?.renderStrip());
+Hooks.on("createActor", () => { partyStrip?.renderStrip(); palette?.refresh("party"); });
+Hooks.on("deleteActor", () => { partyStrip?.renderStrip(); palette?.refresh("party"); });
 Hooks.on(MAPPING_CHANGED_HOOK, () => partyStrip?.renderStrip());
 
 // Embedded items and effects can change an actor's derived values without an actor update.

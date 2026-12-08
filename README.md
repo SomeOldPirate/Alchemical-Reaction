@@ -3,15 +3,27 @@
 A Foundry VTT v14 module that gives Foundry a cinematic, theatre-of-the-mind "stage"
 presentation, while keeping all of Foundry's automation, systems and modules underneath.
 
-> **Status: round 4 (party strip).** Stage scenes, backgrounds, overlays, title cards,
-> crossfades, the data mapping and the party strip work. Moods, the GM palette and narrative
-> chat come in later rounds.
+> **Status: round 6 (GM palette).** Stage scenes, the data mapping, the party strip, moods and
+> the GM palette work. Narrative chat and the final polish come in later rounds.
 > See `CHANGELOG.md`.
 
 ## Install
 
-Copy (or `git clone`) this folder to `Data/modules/alchemical-reaction/`, then enable
-**Alchemical Reaction** in a world's module settings. No build step is needed.
+In Foundry's **Add-on Modules → Install Module**, paste this manifest URL:
+
+```
+https://github.com/SomeOldPirate/Alchemical-Reaction/releases/latest/download/module.json
+```
+
+Foundry then offers updates whenever a new release is published. Or copy (or `git clone`) this
+folder to `Data/modules/alchemical-reaction/`. Either way, enable **Alchemical Reaction** in a
+world's module settings. No build step is needed.
+
+### Publishing a release
+
+Create a GitHub release with a tag like `v0.6.0` (matching `version` in `module.json`). The
+release workflow attaches `module.json` and `alchemical-reaction.zip` to it, with the version
+and download link set from the tag, and the manifest URL above starts offering it.
 
 Requires Foundry VTT v14.
 
@@ -36,6 +48,8 @@ These are stored in the scene's flags at `flags.alchemical-reaction.stage`.
   *Configure Controls → Alchemical Reaction*. The stage shows only in stage scenes.
 - Turning stage view off returns the normal Foundry interface immediately.
 - **Shift + M** (GM) opens the mood list; see [Moods](#moods).
+- As GM on the stage, the [GM palette](#gm-palette) gives one-click scenes, moods, music and
+  party strip changes.
 
 ### World settings
 
@@ -88,6 +102,23 @@ card. As GM, open the mood list with **Shift + M** or the masks button in the to
 Moods are listed under the scene they were saved for, then moods for any scene, then other
 scenes; any mood can be applied anywhere. A mood stays with the scene it was applied in:
 leaving the scene shows the next scene's own look, and coming back shows the mood again.
+
+## GM palette
+
+A small floating toolbar, shown only to the GM and only on the stage.
+
+| Button | Panel |
+| --- | --- |
+| Scenes | Navigation scenes in their order, then the rest. Click a scene to move everyone there; the eye views it yourself only. Stage scenes are marked. |
+| Moods | Moods for this scene and for any scene. Click to apply; **Save current** and **Clear** at the top; the full mood list at the bottom. |
+| Music | Every playlist. Click to play or stop it; the arrow shows its tracks, and a click plays or stops one. **Stop all** at the top. |
+| Party strip | Who is on the strip, with × to remove, and every other actor, one click to add. The strip's portraits-only toggle is at the top. |
+| Exit | Leave stage view (Shift + S comes back). |
+
+- **Drag** the grip to move the palette; the chevron collapses it to a stub. Its position and
+  collapsed state are remembered per user. Panels open towards the middle of the screen.
+- Long lists get a **filter** box. **Escape** closes the open panel.
+- Every panel follows changes made anywhere else (the sidebar, another GM, a macro) while open.
 
 ## Data mapping
 

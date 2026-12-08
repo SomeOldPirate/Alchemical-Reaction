@@ -1,0 +1,141 @@
+<section class="ar-palette-panel" {{#unless panel}}hidden{{/unless}}>
+  {{#if panel}}
+  <header class="ar-palette-panel-header">
+    <h3>{{localize title}}</h3>
+    {{#if moods}}
+    <button type="button" class="ar-palette-mini" data-action="saveMood" data-tooltip="{{localize "ALCHEMICAL_REACTION.Mood.Manager.SaveCurrentHint"}}">
+      <i class="fa-solid fa-camera" inert></i> {{localize "ALCHEMICAL_REACTION.Mood.Manager.SaveCurrent"}}
+    </button>
+    <button type="button" class="ar-palette-mini" data-action="clearMood" {{#unless moods.hasActive}}disabled{{/unless}}
+            data-tooltip="{{localize "ALCHEMICAL_REACTION.Mood.Manager.ClearHint"}}">
+      <i class="fa-solid fa-rotate-left" inert></i>
+    </button>
+    {{/if}}
+    {{#if music}}
+    <button type="button" class="ar-palette-mini" data-action="stopMusic" {{#unless music.anyPlaying}}disabled{{/unless}}>
+      <i class="fa-solid fa-stop" inert></i> {{localize "ALCHEMICAL_REACTION.Palette.music.StopAll"}}
+    </button>
+    {{/if}}
+    {{#if party}}
+    <button type="button" class="ar-palette-mini" data-action="toggleStrip">
+      <i class="fa-solid {{#if party.collapsed}}fa-up-right-and-down-left-from-center{{else}}fa-down-left-and-up-right-to-center{{/if}}" inert></i>
+      {{#if party.collapsed}}{{localize "ALCHEMICAL_REACTION.PartyStrip.Expand"}}{{else}}{{localize "ALCHEMICAL_REACTION.PartyStrip.Collapse"}}{{/if}}
+    </button>
+    {{/if}}
+  </header>
+
+  {{#if showFilter}}
+  <input type="search" class="ar-palette-filter" data-filter placeholder="{{localize "ALCHEMICAL_REACTION.Palette.Filter"}}"
+         aria-label="{{localize "ALCHEMICAL_REACTION.Palette.Filter"}}">
+  {{/if}}
+
+  <div class="ar-palette-scroll">
+    {{#if scenes}}
+    {{#each scenes.groups}}
+    <h4>{{localize label}}</h4>
+    <ul class="ar-palette-list">
+      {{#each rows}}
+      <li class="ar-palette-row {{#if active}}ar-active{{/if}}" data-id="{{id}}" data-filter-text="{{name}}">
+        <button type="button" class="ar-palette-main" data-action="activateScene"
+                data-tooltip="{{localize "ALCHEMICAL_REACTION.Palette.scenes.Activate"}}">
+          {{#if stage}}<i class="fa-solid fa-panorama ar-palette-mark" inert data-tooltip="{{localize "ALCHEMICAL_REACTION.Palette.scenes.Stage"}}"></i>{{/if}}
+          <span class="ar-palette-name">{{name}}</span>
+          {{#if active}}<i class="fa-solid fa-bullseye ar-palette-state" inert></i>{{/if}}
+        </button>
+        <button type="button" class="ar-palette-icon {{#if viewed}}ar-on{{/if}}" data-action="viewScene"
+                data-tooltip="{{localize "ALCHEMICAL_REACTION.Palette.scenes.View"}}" aria-label="{{localize "ALCHEMICAL_REACTION.Palette.scenes.View"}}">
+          <i class="fa-solid fa-eye" inert></i>
+        </button>
+      </li>
+      {{/each}}
+    </ul>
+    {{/each}}
+    {{/if}}
+
+    {{#if moods}}
+    {{#each moods.groups}}
+    <h4>{{localize label}}</h4>
+    <ul class="ar-palette-list">
+      {{#each rows}}
+      <li class="ar-palette-row {{#if active}}ar-active{{/if}}" data-id="{{id}}" data-filter-text="{{name}}">
+        <button type="button" class="ar-palette-main" data-action="applyMood"
+                {{#if active}}aria-pressed="true"{{/if}}>
+          <span class="ar-palette-name">{{name}}</span>
+        </button>
+      </li>
+      {{/each}}
+    </ul>
+    {{else}}
+    <p class="ar-palette-empty">{{localize "ALCHEMICAL_REACTION.Mood.Manager.Empty"}}</p>
+    {{/each}}
+    <button type="button" class="ar-palette-link" data-action="openMoods">
+      <i class="fa-solid fa-list" inert></i>
+      {{#if moods.others}}{{localize "ALCHEMICAL_REACTION.Palette.moods.AllWithOthers" count=moods.others}}{{else}}{{localize "ALCHEMICAL_REACTION.Palette.moods.All"}}{{/if}}
+    </button>
+    {{/if}}
+
+    {{#if music}}
+    <ul class="ar-palette-list">
+      {{#each music.rows}}
+      <li class="ar-palette-row {{#if playing}}ar-active{{/if}}" data-id="{{id}}" data-filter-text="{{name}}">
+        <button type="button" class="ar-palette-icon" data-action="expandPlaylist"
+                aria-expanded="{{#if expanded}}true{{else}}false{{/if}}"
+                data-tooltip="{{localize "ALCHEMICAL_REACTION.Palette.music.Tracks"}}" aria-label="{{localize "ALCHEMICAL_REACTION.Palette.music.Tracks"}}">
+          <i class="fa-solid {{#if expanded}}fa-caret-down{{else}}fa-caret-right{{/if}}" inert></i>
+        </button>
+        <button type="button" class="ar-palette-main" data-action="togglePlaylist"
+                data-tooltip="{{#if playing}}{{localize "ALCHEMICAL_REACTION.Palette.music.Stop"}}{{else}}{{localize "ALCHEMICAL_REACTION.Palette.music.Play"}}{{/if}}">
+          <i class="fa-solid {{#if playing}}fa-stop{{else}}fa-play{{/if}} ar-palette-mark" inert></i>
+          <span class="ar-palette-name">{{name}}</span>
+        </button>
+        {{#if expanded}}
+        <ul class="ar-palette-list ar-palette-tracks" data-playlist-id="{{id}}">
+          {{#each sounds}}
+          <li class="ar-palette-row {{#if playing}}ar-active{{/if}}" data-id="{{id}}">
+            <button type="button" class="ar-palette-main" data-action="toggleSound">
+              <i class="fa-solid {{#if playing}}fa-stop{{else}}fa-play{{/if}} ar-palette-mark" inert></i>
+              <span class="ar-palette-name">{{name}}</span>
+            </button>
+          </li>
+          {{/each}}
+        </ul>
+        {{/if}}
+      </li>
+      {{else}}
+      <li class="ar-palette-empty">{{localize "ALCHEMICAL_REACTION.Palette.music.Empty"}}</li>
+      {{/each}}
+    </ul>
+    {{/if}}
+
+    {{#if party}}
+    <h4>{{localize "ALCHEMICAL_REACTION.Palette.party.OnStrip"}}</h4>
+    <ul class="ar-palette-list">
+      {{#each party.members}}
+      <li class="ar-palette-row" data-id="{{id}}" data-filter-text="{{name}}">
+        <span class="ar-palette-main ar-palette-actor"><img src="{{img}}" alt=""><span class="ar-palette-name">{{name}}</span></span>
+        <button type="button" class="ar-palette-icon" data-action="removeActor"
+                data-tooltip="{{localize "ALCHEMICAL_REACTION.PartyStrip.Remove"}}" aria-label="{{localize "ALCHEMICAL_REACTION.PartyStrip.Remove"}}">
+          <i class="fa-solid fa-xmark" inert></i>
+        </button>
+      </li>
+      {{else}}
+      <li class="ar-palette-empty">{{localize "ALCHEMICAL_REACTION.Palette.party.None"}}</li>
+      {{/each}}
+    </ul>
+    {{#if party.others.length}}
+    <h4>{{localize "ALCHEMICAL_REACTION.Palette.party.Add"}}</h4>
+    <ul class="ar-palette-list">
+      {{#each party.others}}
+      <li class="ar-palette-row" data-id="{{id}}" data-filter-text="{{name}} {{type}}">
+        <button type="button" class="ar-palette-main ar-palette-actor" data-action="addActor"
+                data-tooltip="{{localize "ALCHEMICAL_REACTION.Palette.party.AddOne"}}">
+          <img src="{{img}}" alt=""><span class="ar-palette-name">{{name}}</span><span class="ar-palette-sub">{{type}}</span>
+        </button>
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+    {{/if}}
+  </div>
+  {{/if}}
+</section>
