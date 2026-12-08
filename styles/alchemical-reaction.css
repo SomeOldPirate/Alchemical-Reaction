@@ -1,0 +1,73 @@
+/*
+ * Alchemical Reaction
+ * Every rule lives in this layer and is scoped to the module's own elements or to
+ * body.ar-stage, so nothing leaks into stock Foundry when stage view is off.
+ */
+@layer alchemical-reaction {
+
+  /* ---------------------------------------- */
+  /*  Tokens                                   */
+  /* ---------------------------------------- */
+
+  .ar-stage-view {
+    --ar-stage-bg: #0b0a0f;
+    --ar-stage-fg: #e9e4d8;
+    --ar-stage-fg-muted: rgb(233 228 216 / 0.55);
+    --ar-font-display: var(--font-h1, "Signika", serif);
+  }
+
+  /* ---------------------------------------- */
+  /*  Stage layer                              */
+  /* ---------------------------------------- */
+
+  /* Fixed layer inserted right after #board: above the canvas, below #interface and windows. */
+  .ar-stage-view {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--ar-stage-bg);
+    color: var(--ar-stage-fg);
+    pointer-events: auto;
+  }
+
+  .ar-stage-view .ar-stage-backdrop {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 40%, rgb(255 255 255 / 0.06), transparent 70%);
+  }
+
+  .ar-stage-view .ar-stage-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-family: var(--ar-font-display);
+    user-select: none;
+  }
+
+  .ar-stage-view .ar-stage-placeholder-title {
+    font-size: 2.5rem;
+    letter-spacing: 0.08em;
+  }
+
+  .ar-stage-view .ar-stage-placeholder-scene {
+    font-size: 1.1rem;
+    color: var(--ar-stage-fg-muted);
+  }
+
+  /* ---------------------------------------- */
+  /*  Foundry UI while in stage view           */
+  /* ---------------------------------------- */
+
+  /* Map-oriented controls have no use on the stage. The sidebar (and its chat) stays
+     until the narrative chat panel replaces it in a later round. */
+  body.ar-stage #scene-controls,
+  body.ar-stage #scene-navigation,
+  body.ar-stage #hotbar,
+  body.ar-stage #players {
+    display: none;
+  }
+}

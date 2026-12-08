@@ -1,0 +1,19 @@
+{
+  "ALCHEMICAL_REACTION": {
+    "Settings": {
+      "StageActive": {
+        "Name": "Stage view",
+        "Hint": "Show the stage instead of the normal Foundry interface on this client."
+      }
+    },
+    "Keybindings": {
+      "ToggleStage": {
+        "Name": "Toggle stage view",
+        "Hint": "Switch between the stage and the normal Foundry interface, for you only."
+      }
+    },
+    "Stage": {
+      "Placeholder": "Alchemical Reaction"
+    }
+  }
+}
