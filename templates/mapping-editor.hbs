@@ -1,0 +1,26 @@
+<section class="ar-mapping-editor-body standard-form">
+  <p class="hint">{{localize "ALCHEMICAL_REACTION.MappingEditor.Intro" system=system}}</p>
+
+  <table class="ar-mapping-sources">
+    <thead>
+      <tr>
+        <th>{{localize "ALCHEMICAL_REACTION.MappingEditor.ActorType"}}</th>
+        <th>{{localize "ALCHEMICAL_REACTION.MappingEditor.InUse"}}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each types}}
+      <tr><td>{{label}} <code>{{type}}</code></td><td>{{source}}</td></tr>
+      {{/each}}
+    </tbody>
+  </table>
+
+  <textarea name="json" spellcheck="false" autocomplete="off"
+            placeholder="{{localize "ALCHEMICAL_REACTION.MappingEditor.Placeholder"}}">{{json}}</textarea>
+
+  {{#if errors.length}}
+  <ul class="ar-mapping-errors">
+    {{#each errors}}<li>{{this}}</li>{{/each}}
+  </ul>
+  {{/if}}
+</section>

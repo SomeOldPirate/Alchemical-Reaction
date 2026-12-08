@@ -3,8 +3,9 @@
 A Foundry VTT v14 module that gives Foundry a cinematic, theatre-of-the-mind "stage"
 presentation, while keeping all of Foundry's automation, systems and modules underneath.
 
-> **Status: round 2 (stage view).** Stage scenes, backgrounds, overlays, title cards and
-> crossfades work. The party strip, moods, GM palette and narrative chat come in later rounds.
+> **Status: round 3 (data mapping).** Stage scenes, backgrounds, overlays, title cards and
+> crossfades work, and the data mapping the party strip will use is in place. The party strip,
+> moods, GM palette and narrative chat come in later rounds.
 > See `CHANGELOG.md`.
 
 ## Install
@@ -43,12 +44,95 @@ These are stored in the scene's flags at `flags.alchemical-reaction.stage`.
 | Players keep the sidebar on the stage | Off | Let players keep chat and the other sidebar tabs on the stage. |
 | Scene crossfade (ms) | 800 | Fade length between scenes and backgrounds. 0 is instant. |
 
-## API (so far)
+## Data mapping
 
-```js
-const api = game.modules.get("alchemical-reaction").api;
-api.isStageActive();   // this client's own toggle
-api.toggleStage();     // toggle; or toggleStage(true) / toggleStage(false)
+The party strip (next round) reads actors through a **mapping**: which values to show and how
+to draw them. The module never hard-codes a system. It uses the first of these that has an
+entry for the actor's type:
+
+1. **World override**: your own mapping for this world, under *Module Settings → Alchemical
+   Reaction → Edit mapping*. The editor lists which source each actor type uses now, and
+   *Load current mapping* fills in that mapping as a starting point.
+2. **Registered**: supplied by the system or another module through the API.
+3. **Bundled**: shipped with this module (none yet).
+4. **Automatic**: built from the system's trackable attributes, the same list Foundry offers
+   for token bars. Value + max pairs become bars, single values become numbers; the first four
+   are shown. No setup needed.
+
+### Writing a mapping
+
+```json
+{
+  "system": "gumshoe",
+  "actorTypes": {
+    "character": {
+      "portrait": "img",
+      "subtitle": "system.occupation",
+      "stats": [
+        { "label": "Health",    "value": "system.health.value",    "max": "system.health.max",    "display": "bar" },
+        { "label": "Stability", "value": "system.stability.value", "max": "system.stability.max", "display": "bar" },
+        { "label": "Sanity",    "value": "system.sanity.value",    "display": "number" }
+      ],
+      "actions": [
+        { "label": "Roll", "icon": "fa-dice", "function": "rollTest" }
+      ]
+    }
+  }
+}
 ```
 
-Moods and mappings will be documented here as they are built.
+- `actorTypes` is keyed by actor type. A `"*"` entry covers every type without its own entry.
+- `system` is optional in a world override; if it names a different system, the override is ignored.
+- `portrait` (default `"img"`) and `subtitle` are dot paths into the actor.
+- Each stat has:
+
+| Key | | |
+| --- | --- | --- |
+| `label` | required | Plain text or a localisation key. |
+| `value` | required | Dot path, e.g. `system.health.value`. |
+| `max`, `min` | optional | Dot path or a number. `bar`, `pips` and `track` need a `max`. |
+| `display` | optional | `bar`, `pips`, `number`, `text` or `track` (a row of boxes). Default: `bar` if there is a `max`, else `number`. |
+| `editable` | optional | Default `true` (for owners and the GM). Set `false` for derived values. |
+| `step` | optional | How much the mouse wheel and + / − change the value. Default 1. |
+
+- Each action has a `label`, an optional `icon` (`fa-dice` or `fa-solid fa-dice`) and exactly
+  one target:
+  - `"function": "rollTest"`: calls `actor.rollTest(...args)`. A path such as `"skills.roll"` works too. Optional `"args": [...]`.
+  - `"uuid": "Macro.abc123"`: runs that macro, with `actor` and `event` in its scope.
+  - `"callback": "my-id"`: calls a function registered with `api.registerAction`.
+  - The shorthand `"macro"` is also accepted: `"actor.rollTest"` is a function, a UUID
+    containing `Macro.` is a macro, anything else is a callback.
+- Mistakes never break the module. Bad entries are dropped or fixed, with a warning in the
+  console (and in the editor). A path that doesn't exist on an actor shows as a dash, and
+  is logged once.
+
+## API
+
+Available from `init` at `game.modules.get("alchemical-reaction").api`. The hook
+`alchemicalReaction.ready` fires at `setup` (after every module's `init`) with the API as
+its argument, so it is the safe place to register.
+
+```js
+Hooks.once("alchemicalReaction.ready", api => {
+  api.registerMapping("my-system", { actorTypes: { character: { stats: [ /* … */ ] } } });
+  api.registerAction("my-system.roll", (actor, { event, action }) => actor.roll());
+});
+
+const api = game.modules.get("alchemical-reaction").api;
+api.getMapping(actor);   // the resolved mapping for this actor, with its source
+api.getStats(actor);     // the mapped values read from this actor (invalid ones: valid: false)
+api.isStageActive();     // this client's own stage toggle
+api.toggleStage();       // toggle; or toggleStage(true) / toggleStage(false)
+```
+
+| Member | |
+| --- | --- |
+| `registerMapping(systemId, mapping)` | Add or replace a system's mapping. Returns `false` if nothing usable was in it. |
+| `registerAction(id, fn)` | Register a named callback, called as `fn(actor, { event, action })`. |
+| `getMapping(actor)` | Resolve the mapping in use for an actor. |
+| `getStats(actor)` | Read the mapped portrait, subtitle and values from an actor. Never throws. |
+
+The hook `alchemicalReaction.mappingChanged` fires when a mapping is registered or the world
+override changes.
+
+Moods will be documented here when they are built.

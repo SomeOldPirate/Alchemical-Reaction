@@ -152,4 +152,45 @@
     align-items: center;
     gap: 0.4em;
   }
+
+  /* ---------------------------------------- */
+  /*  Mapping editor                           */
+  /* ---------------------------------------- */
+
+  .ar-mapping-editor .ar-mapping-editor-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .ar-mapping-editor .ar-mapping-sources {
+    margin: 0;
+  }
+
+  .ar-mapping-editor .ar-mapping-sources code {
+    opacity: 0.7;
+  }
+
+  .ar-mapping-editor textarea[name="json"] {
+    flex: 1;
+    min-height: 16rem;
+    resize: none;
+    font-family: var(--font-monospace, monospace);
+    font-size: var(--font-size-12, 12px);
+    line-height: 1.4;
+    white-space: pre;
+    tab-size: 2;
+  }
+
+  .ar-mapping-editor .ar-mapping-errors {
+    max-height: 9rem;
+    margin: 0;
+    padding: 0.5rem 0.5rem 0.5rem 1.5rem;
+    overflow-y: auto;
+    border: 1px solid var(--color-level-error, #c33);
+    border-radius: 4px;
+    font-size: var(--font-size-12, 12px);
+  }
 }

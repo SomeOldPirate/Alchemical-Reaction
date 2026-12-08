@@ -1,6 +1,10 @@
 import { BODY_CLASSES, MODULE_ID, SETTINGS, getSetting } from "./constants.js";
 import { StageView } from "./stage-view.js";
 import { StageSceneData, onRenderSceneConfig } from "./scene-flags.js";
+import { getMapping, onWorldMappingChanged, registerMapping } from "./mapping/resolver.js";
+import { getStats } from "./mapping/values.js";
+import { registerAction } from "./mapping/actions.js";
+import { MappingEditor } from "./mapping/editor.js";
 
 const L = "ALCHEMICAL_REACTION";
 
@@ -117,6 +121,39 @@ function registerSettings() {
     type: new fields.NumberField({ required: true, nullable: false, integer: true, min: 0, max: 5000, step: 100 }),
     default: 800
   });
+
+  game.settings.register(MODULE_ID, SETTINGS.MAPPING_OVERRIDE, {
+    name: `${L}.Settings.MappingOverride.Name`,
+    scope: "world",
+    config: false,
+    type: Object,
+    default: {},
+    onChange: onWorldMappingChanged
+  });
+
+  game.settings.registerMenu(MODULE_ID, "mappingEditor", {
+    name: `${L}.Settings.MappingEditor.Name`,
+    label: `${L}.Settings.MappingEditor.Label`,
+    hint: `${L}.Settings.MappingEditor.Hint`,
+    icon: "fa-solid fa-diagram-project",
+    type: MappingEditor,
+    restricted: true
+  });
+}
+
+/**
+ * The public API, at game.modules.get("alchemical-reaction").api. It exists from init;
+ * the alchemicalReaction.ready hook fires at setup, once every module's init has run.
+ */
+function createApi() {
+  return Object.freeze({
+    registerMapping,
+    registerAction,
+    getMapping,
+    getStats,
+    isStageActive,
+    toggleStage
+  });
 }
 
 function registerKeybindings() {
@@ -141,17 +178,14 @@ function registerKeybindings() {
 Hooks.once("init", () => {
   registerSettings();
   registerKeybindings();
+  game.modules.get(MODULE_ID).api = createApi();
 });
 
-Hooks.once("ready", () => {
-  const module = game.modules.get(MODULE_ID);
-  // Minimal API; the mapping API (registerMapping and friends) arrives with the party strip.
-  module.api = Object.freeze({
-    isStageActive,
-    toggleStage
-  });
-  refreshStage();
+Hooks.once("setup", () => {
+  Hooks.callAll("alchemicalReaction.ready", game.modules.get(MODULE_ID).api);
 });
+
+Hooks.once("ready", () => refreshStage());
 
 // A new scene or level was drawn. Play the title card only when the scene itself changed.
 Hooks.on("canvasReady", board => {

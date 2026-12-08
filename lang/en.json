@@ -16,6 +16,14 @@
       "CrossfadeDuration": {
         "Name": "Scene crossfade (ms)",
         "Hint": "How long the stage takes to fade from one scene or background to the next. 0 switches instantly."
+      },
+      "MappingOverride": {
+        "Name": "World mapping override"
+      },
+      "MappingEditor": {
+        "Name": "Party strip mapping",
+        "Label": "Edit mapping",
+        "Hint": "Choose which actor values the party strip shows for this world. Without an override, the module uses a mapping registered by the system or a module, or builds one from the system's trackable attributes."
       }
     },
     "Keybindings": {
@@ -26,7 +34,8 @@
     },
     "Notifications": {
       "NotStageScene": "Stage view is on. It shows in scenes that have \"Stage scene\" ticked in their configuration.",
-      "StageForced": "The GM keeps the stage on for players in this scene."
+      "StageForced": "The GM keeps the stage on for players in this scene.",
+      "ActionFailed": "{action} failed for {actor}. See the console for details."
     },
     "SceneConfig": {
       "Legend": "Alchemical Reaction stage",
@@ -75,6 +84,29 @@
         "darken": "Darken",
         "color-dodge": "Colour dodge"
       }
+    },
+    "MappingEditor": {
+      "Title": "Party strip mapping",
+      "Intro": "A world override replaces every other mapping for {system}. Leave it empty to use the mapping listed below for each actor type. \"Load current mapping\" fills in the mapping in use now, as a starting point.",
+      "ActorType": "Actor type",
+      "InUse": "Mapping in use",
+      "Source": {
+        "world": "World override",
+        "registered": "Registered by the system or a module",
+        "bundled": "Bundled with Alchemical Reaction",
+        "auto": "Automatic (trackable attributes)"
+      },
+      "Placeholder": "{ \"actorTypes\": { \"character\": { \"stats\": [ … ] } } }",
+      "LoadCurrent": "Load current mapping",
+      "Clear": "Remove override",
+      "Save": "Save override",
+      "ClearTitle": "Remove the world mapping override?",
+      "ClearConfirm": "The party strip goes back to the registered or automatic mapping. Your override text is not kept.",
+      "Cleared": "World mapping override removed.",
+      "Saved": "World mapping override saved.",
+      "SavedWithWarnings": "Saved, with {count} problems listed in the editor. Entries with problems were fixed or left out.",
+      "InvalidJson": "This is not valid JSON: {message}",
+      "WrongSystem": "This mapping is for \"{system}\", but this world uses \"{world}\". It was not saved."
     }
   }
 }

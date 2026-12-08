@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.3.0 — Round 3: data mapping
+
+- **Resolver** (`scripts/mapping/resolver.js`): world override → registered → bundled → automatic,
+  per actor type. A `"*"` entry covers types without their own entry. A source with no entry
+  for a type falls through to the next.
+- **Automatic fallback** (`scripts/mapping/auto.js`): built from
+  `TokenDocument.implementation.getTrackedAttributes()`, by actor type, or from the actor's own
+  data for systems without a data model for that type. Bars first, then values, first four.
+  Labels come from `getTrackedAttributeChoices` where Foundry has one, else from the path.
+- **Schema** (`scripts/mapping/schema.js`): validation and normalisation. Never throws; bad
+  entries are dropped or fixed with a warning. Adds optional `min`, `step` and action `args`.
+  The brief's `"macro": "actor.rollTest"` shorthand is accepted.
+- **Values** (`scripts/mapping/values.js`): `getStats(actor)` reads a mapping against an actor.
+  Paths that don't resolve become `valid: false` (to be drawn as a dash) and warn once.
+- **Actions** (`scripts/mapping/actions.js`): function path on the actor, macro by UUID, or
+  registered callback. Failures show a notification, never an uncaught error.
+- **Mapping editor**: *Module Settings → Edit mapping* (GM only). JSON override, validated on save,
+  with a per-type list of which source is in use and *Load current mapping*. Removing the
+  override asks for confirmation.
+- **API**: `registerMapping`, `registerAction`, `getMapping`, `getStats` join `isStageActive`
+  and `toggleStage`. The API now exists from `init`; `alchemicalReaction.ready` fires at `setup`.
+  New hook `alchemicalReaction.mappingChanged`.
+
 ## 0.2.0 — Round 2: stage view
 
 - **Stage scenes.** New "Alchemical Reaction stage" fieldset on the Basics tab of the scene
