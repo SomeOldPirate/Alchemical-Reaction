@@ -54,10 +54,18 @@ entry for the actor's type:
    Reaction → Edit mapping*. The editor lists which source each actor type uses now, and
    *Load current mapping* fills in that mapping as a starting point.
 2. **Registered**: supplied by the system or another module through the API.
-3. **Bundled**: shipped with this module (none yet).
+3. **Bundled**: shipped with this module. So far: the official **GUMSHOE** system
+   (`investigator`), showing Health and Stability as bars and Hit Threshold as a number for
+   PCs, and Health and Hit Threshold for NPCs. See `scripts/mapping/bundled/investigator.js`,
+   which is also the reference example of a hand-written mapping.
 4. **Automatic**: built from the system's trackable attributes, the same list Foundry offers
-   for token bars. Value + max pairs become bars, single values become numbers; the first four
-   are shown. No setup needed.
+   for token bars, read from the actor itself (so systems with dynamic attributes work) and
+   from its type if the actor gives nothing. Value + max pairs become bars, single values become
+   numbers; the first four are shown. No setup needed.
+
+**GUMSHOE settings with Sanity (or another resource):** add it with a world override. Click
+*Load current mapping* and add to the `pc` stats:
+`{ "label": "Sanity", "value": "system.resources.sanity.value", "max": "system.resources.sanity.max", "display": "bar" }`
 
 ### Writing a mapping
 

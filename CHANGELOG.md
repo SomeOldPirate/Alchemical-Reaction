@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.1 — Round 3: GUMSHOE mapping
+
+- **Bundled mapping for the official GUMSHOE system** (`investigator`), checked against the
+  system's source (lumphammer/gumshoe-fvtt, 7 Dec 2026). PCs: Health and Stability bars (with
+  their negative minimums) and Hit Threshold. NPCs: Health bar and Hit Threshold. It reads the
+  actor's `system.resources`, which the system keeps in sync with the matching abilities in both
+  directions, so editing on the strip will edit the ability.
+- **Automatic fallback asks the actor first**, then its type. Systems with dynamic attributes
+  (GUMSHOE resources, Simple Worldbuilding attributes) expose them only on an actor, and asking by
+  type could surface unhelpful schema fields instead.
+
 ## 0.3.0 — Round 3: data mapping
 
 - **Resolver** (`scripts/mapping/resolver.js`): world override → registered → bundled → automatic,

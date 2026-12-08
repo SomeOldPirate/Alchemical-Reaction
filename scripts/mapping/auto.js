@@ -6,25 +6,20 @@
 
 const MAX_AUTO_STATS = 4;
 
-/** Type-based results never change during a session, so they are cached per actor type. */
-const typeCache = new Map();
-
 /**
  * Build an authoring-format mapping for one actor, for the resolver's last resort.
+ *
+ * The actor's own data is asked first: for data-model systems Foundry walks the same schema
+ * it would for the type, but systems with dynamic attributes (GUMSHOE's resources, Simple
+ * Worldbuilding's attributes) only reveal them on an actor, often through their own
+ * getTrackedAttributes override. The actor type is the fallback.
  * @param {Actor} actor
  * @returns {{ portrait: string, stats: object[] }}
  */
 export function buildAutoMapping(actor) {
-  let attributes = typeCache.get(actor.type);
-  if ( attributes === undefined ) {
-    attributes = trackedAttributes(actor.type);
-    if ( isEmpty(attributes) ) attributes = null;
-    typeCache.set(actor.type, attributes);
-  }
-  // Systems without a data model for the type (template-based, or with dynamic attributes)
-  // only reveal their trackable values on the actor's own data.
-  attributes ??= trackedAttributes(actor.system) ?? { bar: [], value: [] };
-  return { portrait: "img", stats: statsFrom(attributes) };
+  let attributes = trackedAttributes(actor.system);
+  if ( isEmpty(attributes) ) attributes = trackedAttributes(actor.type);
+  return { portrait: "img", stats: statsFrom(attributes ?? { bar: [], value: [] }) };
 }
 
 /**

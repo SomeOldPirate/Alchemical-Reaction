@@ -1,6 +1,7 @@
 import { MODULE_ID, SETTINGS, getSetting } from "../constants.js";
 import { normalizeSystemMapping } from "./schema.js";
 import { buildAutoMapping, buildAutoMappingForType } from "./auto.js";
+import investigator from "./bundled/investigator.js";
 
 /** Fired whenever a mapping source changes, so displays can re-read their actors. */
 export const MAPPING_CHANGED_HOOK = "alchemicalReaction.mappingChanged";
@@ -8,8 +9,10 @@ export const MAPPING_CHANGED_HOOK = "alchemicalReaction.mappingChanged";
 /** Mappings supplied by systems or modules through the API, keyed by system id. */
 const registered = new Map();
 
-/** Mappings shipped with the module, keyed by system id. None yet. */
-const BUNDLED = Object.freeze({});
+/** Mappings shipped with the module, keyed by system id. */
+const BUNDLED = Object.freeze({
+  investigator
+});
 const bundledCache = new Map();
 
 /** The normalised world override; undefined until first read, null if there is none. */
