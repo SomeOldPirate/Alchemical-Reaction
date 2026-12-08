@@ -2,7 +2,7 @@
   "id": "alchemical-reaction",
   "title": "Alchemical Reaction",
   "description": "A cinematic, theatre-of-the-mind stage for Foundry VTT: full-bleed scene art, a live party strip and one-click moods, on top of Foundry's own automation.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "authors": [{ "name": "Mark" }],
   "compatibility": {
     "minimum": "14",

@@ -1,65 +1,128 @@
-import { MODULE_ID, SETTINGS, STAGE_BODY_CLASS } from "./constants.js";
+import { BODY_CLASSES, MODULE_ID, SETTINGS, getSetting } from "./constants.js";
 import { StageView } from "./stage-view.js";
+import { StageSceneData, onRenderSceneConfig } from "./scene-flags.js";
 
-/** The single stage layer for this client, created on first use. */
+const L = "ALCHEMICAL_REACTION";
+
+/** The single stage layer for this client, while it is showing. */
 let stageView = null;
 
+/** The scene the canvas showed last, to tell a scene change from a redraw. */
+let previousSceneId = null;
+
 /* -------------------------------------------- */
-/*  Stage toggle                                */
+/*  Stage state                                 */
 /* -------------------------------------------- */
 
-/** Is stage view switched on for this client? */
+/** This client's own stage preference (the Shift + S toggle). */
 function isStageActive() {
-  return game.settings.get(MODULE_ID, SETTINGS.STAGE_ACTIVE);
+  return getSetting(SETTINGS.STAGE_ACTIVE);
+}
+
+/** Should this client show the stage for a scene right now? */
+function shouldShowStage(scene) {
+  if ( !StageSceneData.isStageScene(scene) ) return false;
+  if ( !game.user.isGM && getSetting(SETTINGS.FORCE_PLAYER_STAGE) ) return true;
+  return isStageActive();
 }
 
 /**
- * Switch stage view on or off for this client only. The change is applied by the
- * setting's onChange handler, so every path (keybinding, API, macro) behaves the same.
+ * Switch this client's stage preference. The page is updated by the setting's onChange
+ * handler, so every path (keybinding, API, macro) behaves the same.
  * @param {boolean} [force]  Set a specific state instead of toggling.
  */
 async function toggleStage(force) {
-  const next = typeof force === "boolean" ? force : !isStageActive();
+  const next = (typeof force === "boolean") ? force : !isStageActive();
   await game.settings.set(MODULE_ID, SETTINGS.STAGE_ACTIVE, next);
+
+  const scene = game.scenes.viewed;
+  if ( next && !StageSceneData.isStageScene(scene) ) {
+    ui.notifications.info(`${L}.Notifications.NotStageScene`, { localize: true });
+  }
+  else if ( !next && !game.user.isGM && StageSceneData.isStageScene(scene)
+    && getSetting(SETTINGS.FORCE_PLAYER_STAGE) ) {
+    ui.notifications.info(`${L}.Notifications.StageForced`, { localize: true });
+  }
   return next;
 }
 
 /**
- * Bring the page in line with the stage state. Turning stage view off removes the body
- * class and the stage element, leaving stock Foundry exactly as it was.
- * @param {boolean} active
+ * Bring this client in line with its stage state. When the stage is not shown, the body
+ * classes and the stage element are removed, leaving stock Foundry exactly as it was.
+ * @param {object} [options]
+ * @param {boolean} [options.titleCard=false]  Play the scene's title card.
  */
-async function applyStageState(active) {
+async function refreshStage({ titleCard = false } = {}) {
   if ( !game.ready ) return;
-  document.body.classList.toggle(STAGE_BODY_CLASS, active);
-  if ( active ) {
-    stageView ??= new StageView();
-    await stageView.render({ force: true });
-  }
-  else if ( stageView ) {
-    await stageView.close({ animate: false });
+  const scene = game.scenes.viewed ?? null;
+  const show = shouldShowStage(scene);
+  const hideSidebar = show && !game.user.isGM && !getSetting(SETTINGS.PLAYER_SIDEBAR);
+  document.body.classList.toggle(BODY_CLASSES.STAGE, show);
+  document.body.classList.toggle(BODY_CLASSES.HIDE_SIDEBAR, hideSidebar);
+
+  if ( !show ) {
+    const closing = stageView;
     stageView = null;
+    await closing?.close({ animate: false });
+    return;
   }
+  stageView ??= new StageView();
+  if ( !stageView.rendered ) await stageView.render({ force: true });
+  await stageView?.showScene(scene, { titleCard });
 }
 
 /* -------------------------------------------- */
-/*  Hooks                                       */
+/*  Registration                                */
 /* -------------------------------------------- */
 
-Hooks.once("init", () => {
+function registerSettings() {
+  const fields = foundry.data.fields;
+  const refresh = () => refreshStage();
+
   game.settings.register(MODULE_ID, SETTINGS.STAGE_ACTIVE, {
-    name: "ALCHEMICAL_REACTION.Settings.StageActive.Name",
-    hint: "ALCHEMICAL_REACTION.Settings.StageActive.Hint",
+    name: `${L}.Settings.StageActive.Name`,
+    hint: `${L}.Settings.StageActive.Hint`,
     scope: "client",
     config: false,
     type: Boolean,
     default: false,
-    onChange: value => applyStageState(value)
+    onChange: refresh
   });
 
+  game.settings.register(MODULE_ID, SETTINGS.FORCE_PLAYER_STAGE, {
+    name: `${L}.Settings.ForcePlayerStage.Name`,
+    hint: `${L}.Settings.ForcePlayerStage.Hint`,
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true,
+    onChange: refresh
+  });
+
+  game.settings.register(MODULE_ID, SETTINGS.PLAYER_SIDEBAR, {
+    name: `${L}.Settings.PlayerSidebar.Name`,
+    hint: `${L}.Settings.PlayerSidebar.Hint`,
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: false,
+    onChange: refresh
+  });
+
+  game.settings.register(MODULE_ID, SETTINGS.CROSSFADE_DURATION, {
+    name: `${L}.Settings.CrossfadeDuration.Name`,
+    hint: `${L}.Settings.CrossfadeDuration.Hint`,
+    scope: "world",
+    config: true,
+    type: new fields.NumberField({ required: true, nullable: false, integer: true, min: 0, max: 5000, step: 100 }),
+    default: 800
+  });
+}
+
+function registerKeybindings() {
   game.keybindings.register(MODULE_ID, "toggleStage", {
-    name: "ALCHEMICAL_REACTION.Keybindings.ToggleStage.Name",
-    hint: "ALCHEMICAL_REACTION.Keybindings.ToggleStage.Hint",
+    name: `${L}.Keybindings.ToggleStage.Name`,
+    hint: `${L}.Keybindings.ToggleStage.Hint`,
     editable: [{ key: "KeyS", modifiers: ["Shift"] }],
     restricted: false,
     precedence: CONST.KEYBINDING_PRECEDENCE.NORMAL,
@@ -69,19 +132,43 @@ Hooks.once("init", () => {
       return true;
     }
   });
+}
+
+/* -------------------------------------------- */
+/*  Hooks                                       */
+/* -------------------------------------------- */
+
+Hooks.once("init", () => {
+  registerSettings();
+  registerKeybindings();
 });
 
 Hooks.once("ready", () => {
   const module = game.modules.get(MODULE_ID);
-  // Minimal API for round 1; the mapping API (registerMapping and friends) arrives in round 3.
+  // Minimal API; the mapping API (registerMapping and friends) arrives with the party strip.
   module.api = Object.freeze({
     isStageActive,
     toggleStage
   });
-  applyStageState(isStageActive());
+  refreshStage();
 });
 
-// Keep the scene name on the placeholder current while the stage is up.
-Hooks.on("canvasReady", () => {
-  if ( stageView?.rendered ) stageView.render();
+// A new scene or level was drawn. Play the title card only when the scene itself changed.
+Hooks.on("canvasReady", board => {
+  const sceneId = board.scene?.id ?? null;
+  const sceneChanged = (previousSceneId !== null) && (sceneId !== previousSceneId);
+  previousSceneId = sceneId;
+  refreshStage({ titleCard: sceneChanged });
 });
+
+// Stage options, name or art of the viewed scene changed.
+Hooks.on("updateScene", (scene, changes) => {
+  if ( scene.id !== game.scenes.viewed?.id ) return;
+  if ( ("flags" in changes) || ("name" in changes) || ("navName" in changes) ) refreshStage();
+});
+
+Hooks.on("updateLevel", level => {
+  if ( level.parent?.id === game.scenes.viewed?.id ) refreshStage();
+});
+
+Hooks.on("renderSceneConfig", onRenderSceneConfig);

@@ -4,6 +4,18 @@
       "StageActive": {
         "Name": "Stage view",
         "Hint": "Show the stage instead of the normal Foundry interface on this client."
+      },
+      "ForcePlayerStage": {
+        "Name": "Always show the stage to players",
+        "Hint": "Players always see the stage in stage scenes and cannot switch it off. When unticked, each player toggles it themselves."
+      },
+      "PlayerSidebar": {
+        "Name": "Players keep the sidebar on the stage",
+        "Hint": "Let players see the sidebar (chat, journals and other tabs) while they are on the stage."
+      },
+      "CrossfadeDuration": {
+        "Name": "Scene crossfade (ms)",
+        "Hint": "How long the stage takes to fade from one scene or background to the next. 0 switches instantly."
       }
     },
     "Keybindings": {
@@ -12,8 +24,57 @@
         "Hint": "Switch between the stage and the normal Foundry interface, for you only."
       }
     },
-    "Stage": {
-      "Placeholder": "Alchemical Reaction"
+    "Notifications": {
+      "NotStageScene": "Stage view is on. It shows in scenes that have \"Stage scene\" ticked in their configuration.",
+      "StageForced": "The GM keeps the stage on for players in this scene."
+    },
+    "SceneConfig": {
+      "Legend": "Alchemical Reaction stage",
+      "Enabled": {
+        "Label": "Stage scene",
+        "Hint": "Show this scene on the stage instead of the canvas."
+      },
+      "Background": {
+        "Label": "Stage image",
+        "Hint": "Image or video (including webm) to show on the stage. Leave empty to use the level's background."
+      },
+      "Overlay": {
+        "Label": "Ambient overlay",
+        "Hint": "Optional looping video or image drawn over the stage image, such as rain, fog or embers."
+      },
+      "OverlayBlend": {
+        "Label": "Overlay blend",
+        "Hint": "How the overlay mixes with the image below. Screen suits light effects on dark footage; multiply suits dark effects."
+      },
+      "OverlayOpacity": {
+        "Label": "Overlay opacity",
+        "Hint": ""
+      },
+      "TitleEnabled": {
+        "Label": "Title card",
+        "Hint": "Fade the scene's name in and out when players arrive in this scene."
+      },
+      "Subtitle": {
+        "Label": "Title card subtitle",
+        "Hint": "Optional line shown under the scene name."
+      },
+      "Fit": {
+        "Label": "Fit",
+        "Hint": "How the stage image fills the screen.",
+        "Cover": "Cover (fill, cropping edges)",
+        "Contain": "Contain (whole image, letterboxed)",
+        "Center": "Centre (actual size)"
+      },
+      "Blend": {
+        "normal": "Normal",
+        "screen": "Screen",
+        "lighten": "Lighten",
+        "overlay": "Overlay",
+        "soft-light": "Soft light",
+        "multiply": "Multiply",
+        "darken": "Darken",
+        "color-dodge": "Colour dodge"
+      }
     }
   }
 }

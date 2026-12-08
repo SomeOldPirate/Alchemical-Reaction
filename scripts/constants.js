@@ -1,13 +1,22 @@
 /** Shared identifiers. Kept separate so every file can import them without circular imports. */
 export const MODULE_ID = "alchemical-reaction";
 
-/** Body class that switches the client into stage view. All restyling is scoped under it. */
-export const STAGE_BODY_CLASS = "ar-stage";
+/** Body classes toggled per client. All restyling of Foundry's UI is scoped under these. */
+export const BODY_CLASSES = Object.freeze({
+  STAGE: "ar-stage",
+  HIDE_SIDEBAR: "ar-stage-hide-sidebar"
+});
 
 /** Setting keys. */
 export const SETTINGS = Object.freeze({
-  STAGE_ACTIVE: "stageActive"
+  STAGE_ACTIVE: "stageActive",
+  FORCE_PLAYER_STAGE: "forcePlayerStage",
+  PLAYER_SIDEBAR: "playerSidebar",
+  CROSSFADE_DURATION: "crossfadeDuration"
 });
 
 /** Path helper for files inside the module folder. */
 export const modulePath = path => `modules/${MODULE_ID}/${path}`;
+
+/** Read one of this module's settings. */
+export const getSetting = key => game.settings.get(MODULE_ID, key);
