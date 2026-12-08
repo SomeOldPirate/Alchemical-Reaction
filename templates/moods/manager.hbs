@@ -1,0 +1,49 @@
+<section class="ar-mood-manager-body">
+  <header class="ar-mood-toolbar">
+    <button type="button" data-action="saveCurrent" data-tooltip="{{localize "ALCHEMICAL_REACTION.Mood.Manager.SaveCurrentHint"}}">
+      <i class="fa-solid fa-camera" inert></i> {{localize "ALCHEMICAL_REACTION.Mood.Manager.SaveCurrent"}}
+    </button>
+    <button type="button" data-action="create" data-tooltip="{{localize "ALCHEMICAL_REACTION.Mood.Manager.NewHint"}}">
+      <i class="fa-solid fa-plus" inert></i> {{localize "ALCHEMICAL_REACTION.Mood.Manager.New"}}
+    </button>
+    <button type="button" data-action="clear" {{#unless hasActive}}disabled{{/unless}}
+            data-tooltip="{{localize "ALCHEMICAL_REACTION.Mood.Manager.ClearHint"}}">
+      <i class="fa-solid fa-rotate-left" inert></i> {{localize "ALCHEMICAL_REACTION.Mood.Manager.Clear"}}
+    </button>
+  </header>
+
+  {{#if empty}}
+  <p class="ar-mood-empty">{{localize "ALCHEMICAL_REACTION.Mood.Manager.Empty"}}</p>
+  {{/if}}
+
+  <div class="ar-mood-groups">
+    {{#each groups}}
+    <section class="ar-mood-group">
+      <h4>{{localize label}}</h4>
+      <ol class="ar-mood-list">
+        {{#each moods}}
+        <li class="ar-mood-row {{#if active}}ar-active{{/if}}" data-mood-id="{{id}}">
+          <button type="button" class="ar-mood-apply" data-action="apply"
+                  {{#if active}}aria-pressed="true"{{/if}}
+                  data-tooltip="{{localize "ALCHEMICAL_REACTION.Mood.Manager.Apply"}}">
+            <span class="ar-mood-name">{{name}}</span>
+            {{#if ../other}}{{#if where}}<span class="ar-mood-where">{{where}}</span>{{/if}}{{/if}}
+            <span class="ar-mood-badges">
+              {{#if hasArt}}<i class="fa-solid fa-image" inert></i>{{/if}}
+              {{#if hasAudio}}<i class="fa-solid fa-music" inert></i>{{/if}}
+              {{#if hasTitle}}<i class="fa-solid fa-heading" inert></i>{{/if}}
+            </span>
+          </button>
+          <button type="button" class="icon fa-solid fa-pen" data-action="edit"
+                  data-tooltip="{{localize "ALCHEMICAL_REACTION.Mood.Manager.Edit"}}"
+                  aria-label="{{localize "ALCHEMICAL_REACTION.Mood.Manager.Edit"}}"></button>
+          <button type="button" class="icon fa-solid fa-trash" data-action="remove"
+                  data-tooltip="{{localize "ALCHEMICAL_REACTION.Mood.Manager.Delete"}}"
+                  aria-label="{{localize "ALCHEMICAL_REACTION.Mood.Manager.Delete"}}"></button>
+        </li>
+        {{/each}}
+      </ol>
+    </section>
+    {{/each}}
+  </div>
+</section>

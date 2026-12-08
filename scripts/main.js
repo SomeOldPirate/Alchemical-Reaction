@@ -7,6 +7,10 @@ import { registerAction } from "./mapping/actions.js";
 import { MappingEditor } from "./mapping/editor.js";
 import { MAPPING_CHANGED_HOOK } from "./mapping/resolver.js";
 import { PartyStrip } from "./party-strip.js";
+import { MoodLibrary, getMoods } from "./moods/data.js";
+import { applyMood, clearMood, saveCurrentAsMood } from "./moods/apply.js";
+import { MoodManager } from "./moods/manager.js";
+import { MoodEditor } from "./moods/editor.js";
 
 const L = "ALCHEMICAL_REACTION";
 
@@ -59,9 +63,10 @@ async function toggleStage(force) {
  * Bring this client in line with its stage state. When the stage is not shown, the body
  * classes and the stage element are removed, leaving stock Foundry exactly as it was.
  * @param {object} [options]
- * @param {boolean} [options.titleCard=false]  Play the scene's title card.
+ * @param {boolean} [options.titleCard=false]    Play the scene's title card.
+ * @param {boolean} [options.moodChanged=false]  A new mood was applied: play its title card.
  */
-async function refreshStage({ titleCard = false } = {}) {
+async function refreshStage({ titleCard = false, moodChanged = false } = {}) {
   if ( !game.ready ) return;
   const scene = game.scenes.viewed ?? null;
   const show = shouldShowStage(scene);
@@ -79,7 +84,7 @@ async function refreshStage({ titleCard = false } = {}) {
   if ( !stageView.rendered ) await stageView.render({ force: true });
   partyStrip ??= new PartyStrip();
   if ( !partyStrip.rendered ) await partyStrip.render({ force: true });
-  await stageView?.showScene(scene, { titleCard });
+  await stageView?.showScene(scene, { titleCard, moodChanged });
 }
 
 /* -------------------------------------------- */
@@ -159,6 +164,33 @@ function registerSettings() {
     }
   });
 
+  game.settings.register(MODULE_ID, SETTINGS.MOODS, {
+    name: `${L}.Settings.Moods.Name`,
+    scope: "world",
+    config: false,
+    type: MoodLibrary,
+    default: { moods: [] },
+    onChange: () => {
+      refreshStage();
+      MoodManager.refresh();
+      MoodEditor.refreshAll();
+    }
+  });
+
+  // The mood applied to a scene, shared by every client: { moodId, sceneId, at }. Every
+  // write with a mood is an apply (the time makes re-applying the same mood a change too).
+  game.settings.register(MODULE_ID, SETTINGS.ACTIVE_MOOD, {
+    name: `${L}.Settings.ActiveMood.Name`,
+    scope: "world",
+    config: false,
+    type: Object,
+    default: { moodId: null, sceneId: null },
+    onChange: value => {
+      refreshStage({ moodChanged: !!value?.moodId });
+      MoodManager.refresh();
+    }
+  });
+
   game.settings.registerMenu(MODULE_ID, "mappingEditor", {
     name: `${L}.Settings.MappingEditor.Name`,
     label: `${L}.Settings.MappingEditor.Label`,
@@ -180,7 +212,14 @@ function createApi() {
     getMapping,
     getStats,
     isStageActive,
-    toggleStage
+    toggleStage,
+    moods: Object.freeze({
+      list: () => getMoods(),
+      apply: applyMood,
+      clear: clearMood,
+      saveCurrent: saveCurrentAsMood,
+      open: () => MoodManager.open()
+    })
   });
 }
 
@@ -207,6 +246,18 @@ function registerKeybindings() {
     onDown: () => {
       if ( !partyStrip?.rendered ) return false;
       game.settings.set(MODULE_ID, SETTINGS.STRIP_COLLAPSED, !getSetting(SETTINGS.STRIP_COLLAPSED));
+      return true;
+    }
+  });
+  game.keybindings.register(MODULE_ID, "openMoods", {
+    name: `${L}.Keybindings.OpenMoods.Name`,
+    hint: `${L}.Keybindings.OpenMoods.Hint`,
+    editable: [{ key: "KeyM", modifiers: ["Shift"] }],
+    restricted: true,
+    precedence: CONST.KEYBINDING_PRECEDENCE.NORMAL,
+    onDown: () => {
+      if ( !game.ready ) return false;
+      MoodManager.open();
       return true;
     }
   });
@@ -247,6 +298,21 @@ Hooks.on("updateLevel", level => {
 });
 
 Hooks.on("renderSceneConfig", onRenderSceneConfig);
+
+// A one-click way into the moods for the GM, beside the token tools.
+Hooks.on("getSceneControlButtons", controls => {
+  const tokens = controls.tokens;
+  if ( !tokens?.tools ) return;
+  tokens.tools.alchemicalReactionMoods = {
+    name: "alchemicalReactionMoods",
+    title: `${L}.Mood.Manager.Title`,
+    icon: "fa-solid fa-masks-theater",
+    order: Object.keys(tokens.tools).length,
+    button: true,
+    visible: game.user.isGM,
+    onChange: () => MoodManager.open()
+  };
+});
 
 /* -------------------------------------------- */
 /*  Party strip live updates                    */

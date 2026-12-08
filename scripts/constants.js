@@ -15,7 +15,9 @@ export const SETTINGS = Object.freeze({
   CROSSFADE_DURATION: "crossfadeDuration",
   MAPPING_OVERRIDE: "mappingOverride",
   PARTY_ROSTER: "partyRoster",
-  STRIP_COLLAPSED: "stripCollapsed"
+  STRIP_COLLAPSED: "stripCollapsed",
+  MOODS: "moods",
+  ACTIVE_MOOD: "activeMood"
 });
 
 /** Path helper for files inside the module folder. */

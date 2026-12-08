@@ -1,5 +1,7 @@
 import { MODULE_ID, SETTINGS, getSetting, modulePath } from "./constants.js";
 import { StageSceneData } from "./scene-flags.js";
+import { getActiveMood } from "./moods/data.js";
+import { moodStateFor } from "./moods/apply.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -62,10 +64,14 @@ export class StageView extends HandlebarsApplicationMixin(ApplicationV2) {
    * @param {object} [options]
    * @param {boolean} [options.titleCard=false]  Play the title card (on a scene change).
    */
-  async showScene(scene, { titleCard = false } = {}) {
+  async showScene(scene, { titleCard = false, moodChanged = false } = {}) {
     if ( !this.rendered ) return;
     const state = resolveSceneState(scene);
+    this.#applyGrade(state.grade);
     const key = JSON.stringify([state.background, state.overlay]);
+
+    // Titles: the scene's on arriving from another scene; the mood's when a mood is applied.
+    const title = (moodChanged && state.moodTitle) ? state.moodTitle : (titleCard ? state.title : null);
 
     if ( key !== this.#slideKey ) {
       this.#slideKey = key;
@@ -76,7 +82,23 @@ export class StageView extends HandlebarsApplicationMixin(ApplicationV2) {
       this.#crossfadeTo(slide);
     }
 
-    if ( titleCard && state.title ) this.#playTitle(state.title);
+    if ( title ) this.#playTitle(title);
+  }
+
+  /**
+   * Colour grade: CSS filters on the art and a tint layer above it, both transitioning over
+   * the crossfade duration so a mood change fades in with its art.
+   */
+  #applyGrade(grade) {
+    const el = this.element;
+    const duration = Math.max(0, Number(getSetting(SETTINGS.CROSSFADE_DURATION)) || 0);
+    el.style.setProperty("--ar-grade-duration", `${duration}ms`);
+    el.style.setProperty("--ar-grade-brightness", String(grade.brightness));
+    el.style.setProperty("--ar-grade-contrast", String(grade.contrast));
+    el.style.setProperty("--ar-grade-saturation", String(grade.saturation));
+    el.style.setProperty("--ar-grade-hue", `${grade.hue}deg`);
+    el.style.setProperty("--ar-grade-tint-strength", String(grade.tint ? grade.tintStrength : 0));
+    if ( grade.tint ) el.style.setProperty("--ar-grade-tint", grade.tint);
   }
 
   /* -------------------------------------------- */
@@ -120,31 +142,13 @@ export class StageView extends HandlebarsApplicationMixin(ApplicationV2) {
 /* -------------------------------------------- */
 
 /**
- * Work out what the stage should show for a scene. The background comes from the stage
- * flag if set, otherwise from the Level this client is viewing (v14 keeps scene art on
- * Levels; the old Scene#background is a deprecated shim, so it is not read here).
+ * Work out what the stage should show for a scene: its stage options, the Level this client
+ * is viewing (v14 keeps scene art on Levels; the old Scene#background is a deprecated shim,
+ * so it is not read here), and the active mood on top.
  * @param {Scene} scene
  */
 function resolveSceneState(scene) {
-  const data = StageSceneData.fromScene(scene);
-  const level = ((canvas?.scene?.id === scene.id) ? canvas.level : null) ?? scene.initialLevel ?? null;
-  const color = level?.background?.color;
-  return {
-    background: {
-      src: data.background || level?.background?.src || null,
-      color: (typeof color === "string") ? color : (color?.css ?? null),
-      fit: data.fit
-    },
-    overlay: data.overlay.src ? {
-      src: data.overlay.src,
-      blend: data.overlay.blend,
-      opacity: data.overlay.opacity
-    } : null,
-    title: data.title.enabled ? {
-      name: scene.navName || scene.name,
-      subtitle: data.title.subtitle
-    } : null
-  };
+  return moodStateFor(scene, StageSceneData.fromScene(scene), getActiveMood(scene));
 }
 
 /** Build the DOM for one slide: background colour, background media and optional overlay. */

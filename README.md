@@ -35,6 +35,7 @@ These are stored in the scene's flags at `flags.alchemical-reaction.stage`.
 - **Shift + S** toggles stage view on and off, for you only. Rebind it under
   *Configure Controls → Alchemical Reaction*. The stage shows only in stage scenes.
 - Turning stage view off returns the normal Foundry interface immediately.
+- **Shift + M** (GM) opens the mood list; see [Moods](#moods).
 
 ### World settings
 
@@ -64,6 +65,29 @@ A row of character cards along the bottom of the stage, shown whenever the stage
 - **Action buttons** (rolls) appear on cards you own, if the mapping defines them.
 - **Collapse** to portraits only with the chevron at the end of the strip, or a keybinding you
   set under *Configure Controls → Alchemical Reaction*. This is per user.
+
+## Moods
+
+A mood is a saved bundle of atmosphere: art, overlay, colour grade, music and an optional title
+card. As GM, open the mood list with **Shift + M** or the masks button in the token controls.
+
+- **Apply:** click a mood's name. Every client crossfades to it; its music starts, and with *Stop
+  other music* ticked every other playlist and track fades out. The active mood is outlined.
+- **Save current:** one click saves what the stage shows now, with the playing playlist (or
+  track, if exactly one is playing), as a new mood for this scene, and makes it active. Rename
+  it in its editor.
+- **New** makes an empty mood for this scene and opens it. **Clear** goes back to the scene's
+  own look; the music keeps playing.
+- **Edit** (pen) opens the mood. Every change saves as you make it; while the mood is active the
+  stage follows your edits live. Empty parts leave the scene's own settings: no image keeps the
+  scene's image, and the overlay can be kept, removed or replaced.
+- **Colour grade:** brightness, contrast, saturation, hue shift and a tint colour, with presets
+  (warm, cold, night, sepia, noir, blood, dream). The grade fades with the crossfade setting.
+- **Delete** (bin) asks first. A deleted active mood is cleared.
+
+Moods are listed under the scene they were saved for, then moods for any scene, then other
+scenes; any mood can be applied anywhere. A mood stays with the scene it was applied in:
+leaving the scene shows the next scene's own look, and coming back shows the mood again.
 
 ## Data mapping
 
@@ -156,6 +180,13 @@ api.getMapping(actor);   // the resolved mapping for this actor, with its source
 api.getStats(actor);     // the mapped values read from this actor (invalid ones: valid: false)
 api.isStageActive();     // this client's own stage toggle
 api.toggleStage();       // toggle; or toggleStage(true) / toggleStage(false)
+
+// Moods (applying, clearing and saving are GM only)
+api.moods.list();            // every mood, as plain objects
+api.moods.apply("Storm");    // by id or name
+api.moods.clear();
+api.moods.saveCurrent();
+api.moods.open();            // the mood list
 ```
 
 | Member | |
@@ -168,4 +199,3 @@ api.toggleStage();       // toggle; or toggleStage(true) / toggleStage(false)
 The hook `alchemicalReaction.mappingChanged` fires when a mapping is registered or the world
 override changes.
 
-Moods will be documented here when they are built.

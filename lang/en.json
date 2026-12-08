@@ -30,6 +30,12 @@
       },
       "StripCollapsed": {
         "Name": "Party strip collapsed"
+      },
+      "Moods": {
+        "Name": "Mood library"
+      },
+      "ActiveMood": {
+        "Name": "Active mood"
       }
     },
     "Keybindings": {
@@ -40,6 +46,10 @@
       "ToggleStripCollapsed": {
         "Name": "Collapse or expand the party strip",
         "Hint": "Show the party strip as portraits only, or in full. Not bound by default."
+      },
+      "OpenMoods": {
+        "Name": "Open moods",
+        "Hint": "Open the mood list, where one click applies a mood. GM only."
       }
     },
     "Notifications": {
@@ -128,6 +138,85 @@
       "Empty": "Drag actors here from the Actors directory.",
       "Expand": "Show full cards",
       "Collapse": "Portraits only"
+    },
+    "Mood": {
+      "DefaultName": "New mood",
+      "SavedName": "{scene} {n}",
+      "Saved": "Saved the current stage as \"{name}\". Rename it in the mood list.",
+      "MissingPlaylist": "The playlist for mood \"{mood}\" no longer exists. The look was applied without music.",
+      "MissingSound": "The track for mood \"{mood}\" no longer exists. Playing the whole playlist instead.",
+      "Fit": {
+        "Scene": "Same as the scene"
+      },
+      "Overlay": {
+        "Keep": "Keep the scene's overlay",
+        "None": "No overlay",
+        "Set": "Use a different overlay"
+      },
+      "Manager": {
+        "Title": "Moods",
+        "ThisScene": "This scene",
+        "AnyScene": "Any scene",
+        "OtherScenes": "Other scenes",
+        "Apply": "Apply this mood",
+        "Edit": "Edit",
+        "Delete": "Delete",
+        "SaveCurrent": "Save current",
+        "SaveCurrentHint": "Save what the stage shows now, with the music playing, as a new mood for this scene.",
+        "New": "New",
+        "NewHint": "Make an empty mood for this scene and open it.",
+        "Clear": "Clear",
+        "ClearHint": "Go back to the scene's own look. The music keeps playing.",
+        "Empty": "No moods yet. \"Save current\" saves what the stage shows now, in one click.",
+        "DeleteTitle": "Delete this mood?",
+        "DeleteConfirm": "\"{name}\" will be deleted. Scenes using it go back to their own look."
+      },
+      "Editor": {
+        "Title": "Mood: {name}",
+        "Apply": "Apply now",
+        "Name": "Name",
+        "Scene": "Listed under",
+        "SceneHint": "Where the mood appears in the list. Any mood can be applied in any scene.",
+        "AnyScene": "Any scene",
+        "Art": "Art",
+        "Background": "Stage image",
+        "BackgroundHint": "Leave empty to keep the scene's image.",
+        "Overlay": "Overlay",
+        "OverlaySrc": "Overlay image or video",
+        "Grade": "Colour grade",
+        "Music": "Music",
+        "NoMusic": "No change to the music",
+        "Missing": "(missing playlist)",
+        "Playlist": "Playlist",
+        "Sound": "Track",
+        "WholePlaylist": "The whole playlist",
+        "StopOthers": "Stop other music",
+        "StopOthersHint": "Fade out every other playing playlist and track when this mood is applied.",
+        "TitleCard": "Title card",
+        "TitleEnabled": "Show a title card",
+        "TitleEnabledHint": "Fade a title in and out when the mood is applied.",
+        "TitleText": "Title",
+        "Subtitle": "Subtitle",
+        "SaveFailed": "Could not save the mood. See the console for details."
+      },
+      "Grade": {
+        "Brightness": "Brightness",
+        "Contrast": "Contrast",
+        "Saturation": "Saturation",
+        "Hue": "Hue shift",
+        "Tint": "Tint colour",
+        "TintStrength": "Tint strength",
+        "Preset": {
+          "neutral": "Neutral",
+          "warm": "Warm",
+          "cold": "Cold",
+          "night": "Night",
+          "sepia": "Sepia",
+          "noir": "Noir",
+          "blood": "Blood",
+          "dream": "Dream"
+        }
+      }
     }
   }
 }

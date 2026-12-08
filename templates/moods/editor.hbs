@@ -1,0 +1,80 @@
+{{#with mood}}
+<section class="ar-mood-editor-body standard-form">
+  <button type="button" class="ar-mood-editor-apply" data-action="applyMood">
+    <i class="fa-solid fa-play" inert></i> {{localize "ALCHEMICAL_REACTION.Mood.Editor.Apply"}}
+  </button>
+  {{formGroup @root.fields.name value=name label="ALCHEMICAL_REACTION.Mood.Editor.Name" localize=true}}
+  <div class="form-group">
+    <label for="{{@root.idPrefix}}-scene">{{localize "ALCHEMICAL_REACTION.Mood.Editor.Scene"}}</label>
+    <div class="form-fields">
+      <select name="scene" id="{{@root.idPrefix}}-scene">{{selectOptions @root.sceneChoices selected=scene}}</select>
+    </div>
+    <p class="hint">{{localize "ALCHEMICAL_REACTION.Mood.Editor.SceneHint"}}</p>
+  </div>
+
+  <fieldset>
+    <legend>{{localize "ALCHEMICAL_REACTION.Mood.Editor.Art"}}</legend>
+    {{formGroup @root.fields.background.fields.src value=background.src localize=true
+        label="ALCHEMICAL_REACTION.Mood.Editor.Background" hint="ALCHEMICAL_REACTION.Mood.Editor.BackgroundHint"}}
+    {{formGroup @root.fields.background.fields.fit value=background.fit localize=true
+        label="ALCHEMICAL_REACTION.SceneConfig.Fit.Label"}}
+    {{formGroup @root.fields.overlay.fields.mode value=overlay.mode localize=true
+        label="ALCHEMICAL_REACTION.Mood.Editor.Overlay"}}
+    {{#if @root.overlaySet}}
+    {{formGroup @root.fields.overlay.fields.src value=overlay.src localize=true
+        label="ALCHEMICAL_REACTION.Mood.Editor.OverlaySrc"}}
+    {{formGroup @root.fields.overlay.fields.blend value=overlay.blend localize=true
+        label="ALCHEMICAL_REACTION.SceneConfig.OverlayBlend.Label"}}
+    {{formGroup @root.fields.overlay.fields.opacity value=overlay.opacity localize=true
+        label="ALCHEMICAL_REACTION.SceneConfig.OverlayOpacity.Label"}}
+    {{/if}}
+  </fieldset>
+
+  <fieldset>
+    <legend>{{localize "ALCHEMICAL_REACTION.Mood.Editor.Grade"}}</legend>
+    <div class="ar-mood-presets">
+      {{#each @root.presets}}
+      <button type="button" data-action="preset" data-preset="{{key}}">{{localize label}}</button>
+      {{/each}}
+    </div>
+    {{formGroup @root.fields.grade.fields.brightness value=grade.brightness localize=true label="ALCHEMICAL_REACTION.Mood.Grade.Brightness"}}
+    {{formGroup @root.fields.grade.fields.contrast value=grade.contrast localize=true label="ALCHEMICAL_REACTION.Mood.Grade.Contrast"}}
+    {{formGroup @root.fields.grade.fields.saturation value=grade.saturation localize=true label="ALCHEMICAL_REACTION.Mood.Grade.Saturation"}}
+    {{formGroup @root.fields.grade.fields.hue value=grade.hue localize=true label="ALCHEMICAL_REACTION.Mood.Grade.Hue"}}
+    {{formGroup @root.fields.grade.fields.tint value=grade.tint localize=true label="ALCHEMICAL_REACTION.Mood.Grade.Tint"}}
+    {{formGroup @root.fields.grade.fields.tintStrength value=grade.tintStrength localize=true label="ALCHEMICAL_REACTION.Mood.Grade.TintStrength"}}
+  </fieldset>
+
+  <fieldset>
+    <legend>{{localize "ALCHEMICAL_REACTION.Mood.Editor.Music"}}</legend>
+    <div class="form-group">
+      <label for="{{@root.idPrefix}}-playlist">{{localize "ALCHEMICAL_REACTION.Mood.Editor.Playlist"}}</label>
+      <div class="form-fields">
+        <select name="audio.playlist" id="{{@root.idPrefix}}-playlist">{{selectOptions @root.playlistChoices selected=audio.playlist}}</select>
+      </div>
+    </div>
+    {{#if @root.hasPlaylist}}
+    <div class="form-group">
+      <label for="{{@root.idPrefix}}-sound">{{localize "ALCHEMICAL_REACTION.Mood.Editor.Sound"}}</label>
+      <div class="form-fields">
+        <select name="audio.sound" id="{{@root.idPrefix}}-sound">{{selectOptions @root.soundChoices selected=audio.sound}}</select>
+      </div>
+    </div>
+    {{formGroup @root.fields.audio.fields.stopOthers value=audio.stopOthers localize=true
+        label="ALCHEMICAL_REACTION.Mood.Editor.StopOthers" hint="ALCHEMICAL_REACTION.Mood.Editor.StopOthersHint"}}
+    {{/if}}
+  </fieldset>
+
+  <fieldset>
+    <legend>{{localize "ALCHEMICAL_REACTION.Mood.Editor.TitleCard"}}</legend>
+    {{formGroup @root.fields.title.fields.enabled value=title.enabled localize=true
+        label="ALCHEMICAL_REACTION.Mood.Editor.TitleEnabled" hint="ALCHEMICAL_REACTION.Mood.Editor.TitleEnabledHint"}}
+    {{#if title.enabled}}
+    {{formGroup @root.fields.title.fields.text value=title.text localize=true
+        label="ALCHEMICAL_REACTION.Mood.Editor.TitleText" placeholder=@root.sceneName}}
+    {{formGroup @root.fields.title.fields.subtitle value=title.subtitle localize=true
+        label="ALCHEMICAL_REACTION.Mood.Editor.Subtitle"}}
+    {{/if}}
+  </fieldset>
+</section>
+{{/with}}

@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.5.0 — Round 5: moods
+
+- **Mood library** (`scripts/moods/data.js`): a world setting typed by a DataModel, so every
+  write is validated. A mood holds art (image or video, fit), overlay (keep, none or replace),
+  colour grade, music (playlist or one track, optionally stopping other music) and a title card.
+- **Active mood** (world setting `{ moodId, sceneId, at }`): every client follows it. It belongs
+  to the scene it was applied in, so changing scene shows that scene's own look.
+- **Stage** crossfades to the mood's art and applies its grade: CSS filters on the art and a
+  tint layer above it, fading over the crossfade duration. Applying a mood plays its title card.
+- **Mood list** (`scripts/moods/manager.js`, GM): one click applies; Save current, New, Clear;
+  edit and delete (with confirmation) per mood. Opened with Shift + M, the masks button in the
+  token controls, or `api.moods.open()`.
+- **Mood editor** (`scripts/moods/editor.js`): saves on every change, no save button; grade
+  presets; an active mood updates on every client while it is edited.
+- **Music** goes through core Playlist documents (`playAll`, `playSound`, `stopAll`,
+  `stopSound`), so fades are the playlist's and sound's own. Missing playlists or tracks warn
+  and the rest of the mood still applies.
+- **API:** `api.moods.list / apply / clear / saveCurrent / open`.
+
 ## 0.4.0 — Round 4: party strip
 
 - **Party strip** (`scripts/party-strip.js`): frameless ApplicationV2 above the stage, below

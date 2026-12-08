@@ -37,6 +37,25 @@
   .ar-stage-view .ar-stage-layers {
     position: absolute;
     inset: 0;
+    filter:
+      brightness(var(--ar-grade-brightness, 1))
+      contrast(var(--ar-grade-contrast, 1))
+      saturate(var(--ar-grade-saturation, 1))
+      hue-rotate(var(--ar-grade-hue, 0deg));
+    transition: filter var(--ar-grade-duration, 800ms) ease-in-out;
+  }
+
+  /* Colour grade tint, above the art and below the title card */
+  .ar-stage-view .ar-stage-grade {
+    position: absolute;
+    inset: 0;
+    background: var(--ar-grade-tint, transparent);
+    opacity: var(--ar-grade-tint-strength, 0);
+    mix-blend-mode: color;
+    pointer-events: none;
+    transition:
+      opacity var(--ar-grade-duration, 800ms) ease-in-out,
+      background-color var(--ar-grade-duration, 800ms) ease-in-out;
   }
 
   /* One slide per background state; new slides fade in over old ones. */
@@ -122,7 +141,9 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .ar-stage-view .ar-stage-slide { transition-duration: 0ms; }
+    .ar-stage-view .ar-stage-slide,
+    .ar-stage-view .ar-stage-layers,
+    .ar-stage-view .ar-stage-grade { transition-duration: 0ms; }
     .ar-stage-view .ar-stage-title { --ar-title-in: 1ms; --ar-title-out: 1ms; }
   }
 
@@ -591,4 +612,76 @@
     .ar-party-strip .ar-stat.ar-pulse { animation: none; }
     .ar-party-strip .ar-bar { transition: none; }
   }
+
+  /* ------------------------------------------ */
+  /*  Moods (GM windows, scoped to their own    */
+  /*  application classes like the editor)      */
+  /* ------------------------------------------ */
+
+  .ar-mood-manager .ar-mood-manager-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .ar-mood-manager .ar-mood-toolbar {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .ar-mood-manager .ar-mood-toolbar button { flex: 1; white-space: nowrap; }
+
+  .ar-mood-manager .ar-mood-empty { color: var(--color-text-subtle); margin: 0.25rem 0; }
+
+  .ar-mood-manager .ar-mood-groups { max-height: 60vh; overflow-y: auto; }
+
+  .ar-mood-manager .ar-mood-group h4 {
+    margin: 0.5rem 0 0.25rem;
+    font-size: var(--font-size-12);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-subtle);
+    border: none;
+  }
+
+  .ar-mood-manager .ar-mood-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .ar-mood-manager .ar-mood-row {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .ar-mood-manager .ar-mood-apply {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    justify-content: flex-start;
+    text-align: left;
+    min-width: 0;
+  }
+
+  .ar-mood-manager .ar-mood-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ar-mood-manager .ar-mood-where { color: var(--color-text-subtle); font-size: var(--font-size-11); }
+  .ar-mood-manager .ar-mood-badges { margin-left: auto; display: flex; gap: 0.3rem; opacity: 0.6; font-size: var(--font-size-11); }
+
+  .ar-mood-manager .ar-mood-row.ar-active .ar-mood-apply {
+    border-color: var(--color-warm-2, #ff6400);
+    box-shadow: inset 3px 0 0 var(--color-warm-2, #ff6400);
+  }
+
+  .ar-mood-manager .ar-mood-row button.icon { flex: 0 0 2rem; }
+
+  .ar-mood-editor .ar-mood-editor-body { display: flex; flex-direction: column; gap: 0.5rem; }
+  .ar-mood-editor .ar-mood-editor-apply { align-self: flex-start; }
+  .ar-mood-editor .ar-mood-presets { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+  .ar-mood-editor .ar-mood-presets button { flex: 1 0 22%; }
 }
