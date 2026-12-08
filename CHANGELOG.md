@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.2 — Round 3: Between the Devil & the Deep mapping
+
+- **Bundled mapping for Between the Devil & the Deep** (`bdnd`), checked against the system's
+  release 2.1.0. Captains: Health Risk and Stability Risk as tracks, Booty, Coin. NPCs: the two
+  Risk tracks. Ships: Hands, Cannons, Provisions, Booty, with the ship's class as subtitle.
+  Captains and NPCs get Ability Test (the system's ability chooser), Stability Test and Clutch
+  Test actions, calling the same actor methods as the system's sheet.
+
 ## 0.3.1 — Round 3: GUMSHOE mapping
 
 - **Bundled mapping for the official GUMSHOE system** (`investigator`), checked against the

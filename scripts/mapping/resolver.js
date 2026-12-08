@@ -1,6 +1,7 @@
 import { MODULE_ID, SETTINGS, getSetting } from "../constants.js";
 import { normalizeSystemMapping } from "./schema.js";
 import { buildAutoMapping, buildAutoMappingForType } from "./auto.js";
+import bdnd from "./bundled/bdnd.js";
 import investigator from "./bundled/investigator.js";
 
 /** Fired whenever a mapping source changes, so displays can re-read their actors. */
@@ -11,6 +12,7 @@ const registered = new Map();
 
 /** Mappings shipped with the module, keyed by system id. */
 const BUNDLED = Object.freeze({
+  bdnd,
   investigator
 });
 const bundledCache = new Map();
