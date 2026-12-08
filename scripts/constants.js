@@ -4,7 +4,8 @@ export const MODULE_ID = "alchemical-reaction";
 /** Body classes toggled per client. All restyling of Foundry's UI is scoped under these. */
 export const BODY_CLASSES = Object.freeze({
   STAGE: "ar-stage",
-  HIDE_SIDEBAR: "ar-stage-hide-sidebar"
+  HIDE_SIDEBAR: "ar-stage-hide-sidebar",
+  CHAT: "ar-stage-chat"
 });
 
 /** Setting keys. */
@@ -18,7 +19,8 @@ export const SETTINGS = Object.freeze({
   STRIP_COLLAPSED: "stripCollapsed",
   MOODS: "moods",
   ACTIVE_MOOD: "activeMood",
-  PALETTE: "palette"
+  PALETTE: "palette",
+  CHAT_MODE: "chatMode"
 });
 
 /** Path helper for files inside the module folder. */

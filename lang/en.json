@@ -39,6 +39,13 @@
       },
       "Palette": {
         "Name": "GM palette position"
+      },
+      "ChatMode": {
+        "Name": "Chat on the stage",
+        "Hint": "How chat appears for you in stage view. The normal chat log is unchanged either way.",
+        "Fade": "Messages over the stage that fade away",
+        "Panel": "A translucent chat panel",
+        "Off": "Off (Foundry's own chat only)"
       }
     },
     "Keybindings": {
@@ -256,6 +263,13 @@
         "AddOne": "Add to the party strip",
         "None": "Nobody is on the strip."
       }
+    },
+    "Chat": {
+      "Log": "Chat",
+      "Placeholder": "Say something… (Enter sends, /r rolls)",
+      "ShowCard": "Show the full roll card",
+      "Hidden": "Only the GM can see this result",
+      "SendFailed": "Could not send the message. See the console for details."
     }
   }
 }

@@ -92,14 +92,15 @@ export class GMPalette extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /**
-   * Insert after the party strip (or the stage): above the stage and strip, below Foundry's
+   * Insert after the stage chat or party strip: above the stage, strip and chat, below Foundry's
    * own interface and windows.
    * @override
    */
   _insertElement(element) {
     const existing = document.getElementById(element.id);
     if ( existing ) return existing.replaceWith(element);
-    const anchor = document.getElementById(`${MODULE_ID}-party-strip`)
+    const anchor = document.getElementById(`${MODULE_ID}-chat`)
+      ?? document.getElementById(`${MODULE_ID}-party-strip`)
       ?? document.getElementById(`${MODULE_ID}-stage`) ?? document.getElementById("board");
     if ( anchor ) anchor.after(element);
     else document.body.append(element);

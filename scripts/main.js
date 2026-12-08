@@ -12,6 +12,7 @@ import { applyMood, clearMood, saveCurrentAsMood } from "./moods/apply.js";
 import { MoodManager } from "./moods/manager.js";
 import { MoodEditor } from "./moods/editor.js";
 import { GMPalette } from "./palette/palette.js";
+import { StageChat } from "./chat/stage-chat.js";
 
 const L = "ALCHEMICAL_REACTION";
 
@@ -20,6 +21,9 @@ let stageView = null;
 
 /** The party strip, while the stage is showing. */
 let partyStrip = null;
+
+/** Chat on the stage, unless this user turned it off. */
+let stageChat = null;
 
 /** The GM palette, while a GM is on the stage. */
 let palette = null;
@@ -76,11 +80,13 @@ async function refreshStage({ titleCard = false, moodChanged = false } = {}) {
   const show = shouldShowStage(scene);
   const hideSidebar = show && !game.user.isGM && !getSetting(SETTINGS.PLAYER_SIDEBAR);
   document.body.classList.toggle(BODY_CLASSES.STAGE, show);
+  const chat = show && (getSetting(SETTINGS.CHAT_MODE) !== "off");
   document.body.classList.toggle(BODY_CLASSES.HIDE_SIDEBAR, hideSidebar);
+  document.body.classList.toggle(BODY_CLASSES.CHAT, chat);
 
   if ( !show ) {
-    const closing = [palette, partyStrip, stageView];
-    palette = partyStrip = stageView = null;
+    const closing = [palette, stageChat, partyStrip, stageView];
+    palette = stageChat = partyStrip = stageView = null;
     await Promise.all(closing.map(app => app?.close({ animate: false })));
     return;
   }
@@ -88,6 +94,15 @@ async function refreshStage({ titleCard = false, moodChanged = false } = {}) {
   if ( !stageView.rendered ) await stageView.render({ force: true });
   partyStrip ??= new PartyStrip();
   if ( !partyStrip.rendered ) await partyStrip.render({ force: true });
+  if ( chat ) {
+    stageChat ??= new StageChat();
+    if ( !stageChat.rendered ) await stageChat.render({ force: true });
+  }
+  else if ( stageChat ) {
+    const closing = stageChat;
+    stageChat = null;
+    await closing.close({ animate: false });
+  }
   if ( game.user.isGM ) {
     palette ??= new GMPalette({ onExit: () => toggleStage(false) });
     if ( !palette.rendered ) await palette.render({ force: true });
@@ -99,6 +114,14 @@ async function refreshStage({ titleCard = false, moodChanged = false } = {}) {
 /* -------------------------------------------- */
 /*  Registration                                */
 /* -------------------------------------------- */
+
+/** Start the stage chat afresh, for a new mode or a change in who has the sidebar. */
+async function restartChat() {
+  const closing = stageChat;
+  stageChat = null;
+  await closing?.close({ animate: false });
+  await refreshStage();
+}
 
 function registerSettings() {
   const fields = foundry.data.fields;
@@ -131,7 +154,24 @@ function registerSettings() {
     config: true,
     type: Boolean,
     default: false,
-    onChange: refresh
+    onChange: restartChat
+  });
+
+  game.settings.register(MODULE_ID, SETTINGS.CHAT_MODE, {
+    name: `${L}.Settings.ChatMode.Name`,
+    hint: `${L}.Settings.ChatMode.Hint`,
+    scope: "client",
+    config: true,
+    type: new fields.StringField({
+      required: true, blank: false, initial: "fade",
+      choices: {
+        fade: `${L}.Settings.ChatMode.Fade`,
+        panel: `${L}.Settings.ChatMode.Panel`,
+        off: `${L}.Settings.ChatMode.Off`
+      }
+    }),
+    default: "fade",
+    onChange: restartChat
   });
 
   game.settings.register(MODULE_ID, SETTINGS.CROSSFADE_DURATION, {
@@ -354,6 +394,11 @@ Hooks.on("updateActor", (actor, changes) => partyStrip?.onActorUpdated(actor, ch
 Hooks.on("createActor", () => { partyStrip?.renderStrip(); palette?.refresh("party"); });
 Hooks.on("deleteActor", () => { partyStrip?.renderStrip(); palette?.refresh("party"); });
 Hooks.on(MAPPING_CHANGED_HOOK, () => partyStrip?.renderStrip());
+
+// Stage chat follows the real chat log.
+Hooks.on("createChatMessage", message => stageChat?.addMessage(message));
+Hooks.on("updateChatMessage", message => stageChat?.updateMessage(message));
+Hooks.on("deleteChatMessage", message => stageChat?.deleteMessage(message.id));
 
 // Embedded items and effects can change an actor's derived values without an actor update.
 for ( const documentName of ["Item", "ActiveEffect"] ) {

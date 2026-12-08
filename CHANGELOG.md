@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.7.0 — Round 7: narrative chat
+
+- **Stage chat** (`scripts/chat/stage-chat.js`): frameless ApplicationV2 on the stage, inserted
+  above the stage and strip and below the GM palette. The real chat log is left alone.
+  - Client setting **Chat on the stage**: fading messages (default), a translucent panel with
+    recent history, or off. Changing it, or whether players keep the sidebar, restarts the chat.
+  - Messages are drawn by core `ChatMessage#renderHTML`, so `renderChatMessageHTML` additions
+    from systems and modules appear; only messages the user can see (`message.visible`) show.
+  - Follows `createChatMessage`, `updateChatMessage` and `deleteChatMessage` from any source.
+- **Compact roll cards** (`scripts/chat/roll-summary.js`): speaker, flavour (as plain text,
+  parsed inertly), formula and a large total read from the message's Rolls; extra rolls' totals
+  beside it; a lone die's highest or lowest result marked. Blind or hidden results show "?".
+  One click shows core's full card beneath; another hides it.
+- **Fading**: each message holds about 12 seconds, then fades and is removed; hover pauses it,
+  an opened card stays. The newest six are kept; the panel keeps fifty.
+- **Dice So Nice**: a new roll waits for `diceSoNiceRollComplete` (up to six seconds).
+- **Message box** for players without the sidebar, sending through `ui.chat.processMessage`.
+- Core's floating chat notifications are hidden on the stage while stage chat is on.
+- Release workflow: a pushed version tag now creates the GitHub release too.
+
 ## 0.6.0 — Round 6: GM palette
 
 - **GM palette** (`scripts/palette/`): frameless ApplicationV2 toolbar for the GM on the stage,

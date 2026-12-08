@@ -1,0 +1,10 @@
+<div class="ar-chat-inner">
+  <ol class="ar-chat-log" aria-live="polite" aria-label="{{localize "ALCHEMICAL_REACTION.Chat.Log"}}"></ol>
+  {{#if input}}
+  <form class="ar-chat-form" autocomplete="off">
+    <textarea name="message" rows="1" spellcheck="true"
+              placeholder="{{localize "ALCHEMICAL_REACTION.Chat.Placeholder"}}"
+              aria-label="{{localize "ALCHEMICAL_REACTION.Chat.Placeholder"}}"></textarea>
+  </form>
+  {{/if}}
+</div>

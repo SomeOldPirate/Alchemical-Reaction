@@ -3,8 +3,8 @@
 A Foundry VTT v14 module that gives Foundry a cinematic, theatre-of-the-mind "stage"
 presentation, while keeping all of Foundry's automation, systems and modules underneath.
 
-> **Status: round 6 (GM palette).** Stage scenes, the data mapping, the party strip, moods and
-> the GM palette work. Narrative chat and the final polish come in later rounds.
+> **Status: round 7 (narrative chat).** Stage scenes, the data mapping, the party strip, moods,
+> the GM palette and stage chat work. The final polish comes in round 8.
 > See `CHANGELOG.md`.
 
 ## Install
@@ -120,6 +120,32 @@ A small floating toolbar, shown only to the GM and only on the stage.
   collapsed state are remembered per user. Panels open towards the middle of the screen.
 - Long lists get a **filter** box. **Escape** closes the open panel.
 - Every panel follows changes made anywhere else (the sidebar, another GM, a macro) while open.
+
+## Chat on the stage
+
+Chat is restyled for the stage, not replaced: Foundry's own chat log is untouched, and
+everything (commands, whispers, modules that add to chat) works exactly as before.
+
+Each user picks how chat looks for them on the stage, under *Configure Settings → Alchemical
+Reaction → Chat on the stage*:
+
+| Mode | |
+| --- | --- |
+| Messages over the stage that fade away (default) | New messages appear at the lower left and fade after about 12 seconds. Hovering them pauses the fade. |
+| A translucent chat panel | Recent history in a see-through panel, newest at the bottom. |
+| Off | Foundry's own chat only. |
+
+- **Rolls** show as a compact card: who rolled, the flavour, the formula and the **total**, large.
+  A single die's highest or lowest result is coloured. **Click the card** for the full roll
+  card underneath; click again to fold it away. Blind rolls show "?" to players.
+- Messages are drawn by Foundry itself (`ChatMessage#renderHTML`), so content that other
+  modules add to messages appears here too. Buttons that a system wires up only inside the
+  sidebar chat log may not respond on the stage; use the sidebar for those.
+- With **Dice So Nice**, a roll's result waits until the 3D dice have landed.
+- **Players without the sidebar** get a message box under the chat: Enter sends (through
+  Foundry's own chat, so `/r`, `/w` and the rest work), Shift + Enter starts a new line.
+- Foundry's own floating chat cards are hidden on the stage while stage chat is on, so
+  messages do not show twice.
 
 ## Data mapping
 
