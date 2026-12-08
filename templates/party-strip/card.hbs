@@ -1,0 +1,33 @@
+<article class="ar-card {{#if card.owner}}ar-owned{{/if}}" data-actor-id="{{card.id}}"
+         {{#if card.draggable}}draggable="true"{{/if}}>
+  <button type="button" class="ar-card-portrait" data-action="openSheet"
+          data-tooltip="{{card.name}}" aria-label="{{localize "ALCHEMICAL_REACTION.PartyStrip.OpenSheetOf" name=card.name}}">
+    <img src="{{card.portrait}}" alt="" draggable="false">
+  </button>
+
+  <div class="ar-card-body">
+    <header class="ar-card-name">{{card.name}}</header>
+    {{#if card.subtitle}}<div class="ar-card-subtitle">{{card.subtitle}}</div>{{/if}}
+    <ul class="ar-card-stats">
+      {{#each card.primary}}{{> "modules/alchemical-reaction/templates/party-strip/stat.hbs"}}{{/each}}
+    </ul>
+    {{#if card.actions.length}}
+    <div class="ar-card-actions">
+      {{#each card.actions}}
+      <button type="button" data-action="runAction" data-index="{{index}}" data-tooltip="{{label}}" aria-label="{{label}}">
+        <i class="{{icon}}" inert></i>
+      </button>
+      {{/each}}
+    </div>
+    {{/if}}
+  </div>
+
+  {{!-- Expanded card on hover: every mapped value --}}
+  <div class="ar-card-details">
+    <header class="ar-card-name">{{card.name}}</header>
+    {{#if card.subtitle}}<div class="ar-card-subtitle">{{card.subtitle}}</div>{{/if}}
+    <ul class="ar-card-stats">
+      {{#each card.stats}}{{> "modules/alchemical-reaction/templates/party-strip/stat.hbs"}}{{/each}}
+    </ul>
+  </div>
+</article>

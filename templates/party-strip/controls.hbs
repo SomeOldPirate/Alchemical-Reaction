@@ -1,0 +1,9 @@
+<div class="ar-strip-controls">
+  {{#if empty}}{{#if isGM}}
+  <span class="ar-strip-empty">{{localize "ALCHEMICAL_REACTION.PartyStrip.Empty"}}</span>
+  {{/if}}{{/if}}
+  <button type="button" class="ar-strip-toggle" data-action="toggleCollapse"
+          data-tooltip="{{#if collapsed}}{{localize "ALCHEMICAL_REACTION.PartyStrip.Expand"}}{{else}}{{localize "ALCHEMICAL_REACTION.PartyStrip.Collapse"}}{{/if}}">
+    <i class="fa-solid {{#if collapsed}}fa-chevron-up{{else}}fa-chevron-down{{/if}}" inert></i>
+  </button>
+</div>

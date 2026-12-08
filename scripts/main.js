@@ -5,11 +5,16 @@ import { getMapping, onWorldMappingChanged, registerMapping } from "./mapping/re
 import { getStats } from "./mapping/values.js";
 import { registerAction } from "./mapping/actions.js";
 import { MappingEditor } from "./mapping/editor.js";
+import { MAPPING_CHANGED_HOOK } from "./mapping/resolver.js";
+import { PartyStrip } from "./party-strip.js";
 
 const L = "ALCHEMICAL_REACTION";
 
 /** The single stage layer for this client, while it is showing. */
 let stageView = null;
+
+/** The party strip, while the stage is showing. */
+let partyStrip = null;
 
 /** The scene the canvas showed last, to tell a scene change from a redraw. */
 let previousSceneId = null;
@@ -65,13 +70,15 @@ async function refreshStage({ titleCard = false } = {}) {
   document.body.classList.toggle(BODY_CLASSES.HIDE_SIDEBAR, hideSidebar);
 
   if ( !show ) {
-    const closing = stageView;
-    stageView = null;
-    await closing?.close({ animate: false });
+    const closing = [partyStrip, stageView];
+    partyStrip = stageView = null;
+    await Promise.all(closing.map(app => app?.close({ animate: false })));
     return;
   }
   stageView ??= new StageView();
   if ( !stageView.rendered ) await stageView.render({ force: true });
+  partyStrip ??= new PartyStrip();
+  if ( !partyStrip.rendered ) await partyStrip.render({ force: true });
   await stageView?.showScene(scene, { titleCard });
 }
 
@@ -131,6 +138,27 @@ function registerSettings() {
     onChange: onWorldMappingChanged
   });
 
+  game.settings.register(MODULE_ID, SETTINGS.PARTY_ROSTER, {
+    name: `${L}.Settings.PartyRoster.Name`,
+    scope: "world",
+    config: false,
+    type: Object,
+    default: { added: [], removed: [], order: [] },
+    onChange: () => partyStrip?.renderStrip()
+  });
+
+  game.settings.register(MODULE_ID, SETTINGS.STRIP_COLLAPSED, {
+    name: `${L}.Settings.StripCollapsed.Name`,
+    scope: "client",
+    config: false,
+    type: Boolean,
+    default: false,
+    onChange: () => {
+      partyStrip?.applyCollapsed();
+      if ( partyStrip?.rendered ) partyStrip.render({ parts: ["controls"] });
+    }
+  });
+
   game.settings.registerMenu(MODULE_ID, "mappingEditor", {
     name: `${L}.Settings.MappingEditor.Name`,
     label: `${L}.Settings.MappingEditor.Label`,
@@ -166,6 +194,19 @@ function registerKeybindings() {
     onDown: () => {
       if ( !game.ready ) return false;
       toggleStage();
+      return true;
+    }
+  });
+
+  game.keybindings.register(MODULE_ID, "toggleStripCollapsed", {
+    name: `${L}.Keybindings.ToggleStripCollapsed.Name`,
+    hint: `${L}.Keybindings.ToggleStripCollapsed.Hint`,
+    editable: [],
+    restricted: false,
+    precedence: CONST.KEYBINDING_PRECEDENCE.NORMAL,
+    onDown: () => {
+      if ( !partyStrip?.rendered ) return false;
+      game.settings.set(MODULE_ID, SETTINGS.STRIP_COLLAPSED, !getSetting(SETTINGS.STRIP_COLLAPSED));
       return true;
     }
   });
@@ -206,3 +247,24 @@ Hooks.on("updateLevel", level => {
 });
 
 Hooks.on("renderSceneConfig", onRenderSceneConfig);
+
+/* -------------------------------------------- */
+/*  Party strip live updates                    */
+/* -------------------------------------------- */
+
+// Changes from any source (sheet, macro, another module) arrive through these hooks.
+Hooks.on("updateActor", (actor, changes) => partyStrip?.onActorUpdated(actor, changes));
+Hooks.on("createActor", () => partyStrip?.renderStrip());
+Hooks.on("deleteActor", () => partyStrip?.renderStrip());
+Hooks.on(MAPPING_CHANGED_HOOK, () => partyStrip?.renderStrip());
+
+// Embedded items and effects can change an actor's derived values without an actor update.
+for ( const documentName of ["Item", "ActiveEffect"] ) {
+  for ( const action of ["create", "update", "delete"] ) {
+    Hooks.on(`${action}${documentName}`, document => {
+      const parent = document.parent;
+      const actor = (parent?.documentName === "Actor") ? parent : parent?.parent;
+      if ( actor?.documentName === "Actor" ) partyStrip?.renderCard(actor.id);
+    });
+  }
+}

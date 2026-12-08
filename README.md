@@ -3,9 +3,9 @@
 A Foundry VTT v14 module that gives Foundry a cinematic, theatre-of-the-mind "stage"
 presentation, while keeping all of Foundry's automation, systems and modules underneath.
 
-> **Status: round 3 (data mapping).** Stage scenes, backgrounds, overlays, title cards and
-> crossfades work, and the data mapping the party strip will use is in place. The party strip,
-> moods, GM palette and narrative chat come in later rounds.
+> **Status: round 4 (party strip).** Stage scenes, backgrounds, overlays, title cards,
+> crossfades, the data mapping and the party strip work. Moods, the GM palette and narrative
+> chat come in later rounds.
 > See `CHANGELOG.md`.
 
 ## Install
@@ -43,6 +43,27 @@ These are stored in the scene's flags at `flags.alchemical-reaction.stage`.
 | Always show the stage to players | On | Players always see the stage in stage scenes and can't switch it off. |
 | Players keep the sidebar on the stage | Off | Let players keep chat and the other sidebar tabs on the stage. |
 | Scene crossfade (ms) | 800 | Fade length between scenes and backgrounds. 0 is instant. |
+
+## Party strip
+
+A row of character cards along the bottom of the stage, shown whenever the stage is.
+
+- **Who is on it:** every player-owned actor, by name, with no setup. As GM, drag an actor from
+  the Actors directory onto the strip to add it (a ship, a hireling), drag cards to reorder them,
+  and right-click a card to remove it or reset the strip. Changes apply to everyone.
+- **Each card** shows the portrait, name, optional subtitle and up to four values from the
+  mapping, as bars, pips, tracks, numbers or text. Values update live, whatever changed them.
+- **Edit in place** (owners and the GM), with no edit mode and no save button:
+  - click a value and type; **Enter** or clicking away saves, **Escape** cancels;
+  - **mouse wheel** over a value, or the small **− / +** buttons, nudge it;
+  - with a value focused (Tab to it), **+ / −** or the arrow keys nudge it;
+  - click a box on a track or pips to set the value there; click the last filled box to clear it.
+  Nudges show at once and save after a short pause, so a fast wheel spin is one update.
+  Changed values pulse briefly.
+- **Hover** a card to see every mapped value; **click the portrait** to open the system's own sheet.
+- **Action buttons** (rolls) appear on cards you own, if the mapping defines them.
+- **Collapse** to portraits only with the chevron at the end of the strip, or a keybinding you
+  set under *Configure Controls → Alchemical Reaction*. This is per user.
 
 ## Data mapping
 

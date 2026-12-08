@@ -24,18 +24,29 @@
         "Name": "Party strip mapping",
         "Label": "Edit mapping",
         "Hint": "Choose which actor values the party strip shows for this world. Without an override, the module uses a mapping registered by the system or a module, or builds one from the system's trackable attributes."
+      },
+      "PartyRoster": {
+        "Name": "Party strip roster"
+      },
+      "StripCollapsed": {
+        "Name": "Party strip collapsed"
       }
     },
     "Keybindings": {
       "ToggleStage": {
         "Name": "Toggle stage view",
         "Hint": "Switch between the stage and the normal Foundry interface, for you only."
+      },
+      "ToggleStripCollapsed": {
+        "Name": "Collapse or expand the party strip",
+        "Hint": "Show the party strip as portraits only, or in full. Not bound by default."
       }
     },
     "Notifications": {
       "NotStageScene": "Stage view is on. It shows in scenes that have \"Stage scene\" ticked in their configuration.",
       "StageForced": "The GM keeps the stage on for players in this scene.",
-      "ActionFailed": "{action} failed for {actor}. See the console for details."
+      "ActionFailed": "{action} failed for {actor}. See the console for details.",
+      "SaveFailed": "Could not save the change to {actor}. See the console for details."
     },
     "SceneConfig": {
       "Legend": "Alchemical Reaction stage",
@@ -107,6 +118,16 @@
       "SavedWithWarnings": "Saved, with {count} problems listed in the editor. Entries with problems were fixed or left out.",
       "InvalidJson": "This is not valid JSON: {message}",
       "WrongSystem": "This mapping is for \"{system}\", but this world uses \"{world}\". It was not saved."
+    },
+    "PartyStrip": {
+      "OpenSheet": "Open sheet",
+      "OpenSheetOf": "Open {name}'s sheet",
+      "Remove": "Remove from party strip",
+      "Reset": "Reset strip to player characters",
+      "WorldActorsOnly": "Only actors in the Actors directory can join the party strip.",
+      "Empty": "Drag actors here from the Actors directory.",
+      "Expand": "Show full cards",
+      "Collapse": "Portraits only"
     }
   }
 }

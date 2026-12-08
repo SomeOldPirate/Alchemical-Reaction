@@ -13,7 +13,9 @@ export const SETTINGS = Object.freeze({
   FORCE_PLAYER_STAGE: "forcePlayerStage",
   PLAYER_SIDEBAR: "playerSidebar",
   CROSSFADE_DURATION: "crossfadeDuration",
-  MAPPING_OVERRIDE: "mappingOverride"
+  MAPPING_OVERRIDE: "mappingOverride",
+  PARTY_ROSTER: "partyRoster",
+  STRIP_COLLAPSED: "stripCollapsed"
 });
 
 /** Path helper for files inside the module folder. */

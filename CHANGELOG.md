@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.4.0 — Round 4: party strip
+
+- **Party strip** (`scripts/party-strip.js`): frameless ApplicationV2 above the stage, below
+  Foundry's interface, shown with the stage. One render part per card (`card-<actorId>`), so a
+  change re-renders that card only; cards that leave are removed and the rest kept in roster order.
+- **Roster** (`scripts/party-roster.js`): every player-owned actor by default. The world setting
+  stores only the GM's changes (added, removed, order), so new player characters join on their own.
+  GM: drag actors in from the Actors directory, drag cards to reorder, right-click to remove or reset.
+- **In-place editing** (`scripts/stat-editor.js`): click to type (Enter or blur saves, Escape
+  cancels); wheel, − / + buttons, + / − and arrow keys nudge by the stat's `step`; click a pip or
+  track box to set it. Values are clamped to the stat's min and max. Nudges show at once and are
+  written after 350 ms of quiet; typed values are written at once. Writes use `actor.update`.
+  An outside change to a card that is being typed into waits until typing ends.
+- **Live updates** from `updateActor`, `createActor`, `deleteActor`, the mapping-changed hook, and
+  create/update/delete of Items and ActiveEffects on an actor (which can change derived values).
+- Hover panel with every mapped value; portrait opens the system sheet; action buttons on cards the
+  user owns; changed values pulse; invalid values show a dash.
+- Collapse to portraits only, per user (client setting), from a button or an unbound keybinding.
+
 ## 0.3.2 — Round 3: Between the Devil & the Deep mapping
 
 - **Bundled mapping for Between the Devil & the Deep** (`bdnd`), checked against the system's

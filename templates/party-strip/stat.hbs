@@ -1,0 +1,19 @@
+<li class="ar-stat ar-display-{{display}}{{#if pulse}} ar-pulse{{/if}}{{#unless valid}} ar-invalid{{/unless}}{{#if negative}} ar-negative{{/if}}"
+    data-index="{{index}}" data-tooltip="{{tooltip}}"{{#if pulse}} style="--ar-pulse-offset: {{pulseOffset}}"{{/if}} {{#if editable}}{{#if valid}}data-editable tabindex="0"{{/if}}{{/if}}>
+  <span class="ar-stat-label">{{label}}</span>
+  <span class="ar-stat-main">
+    {{#if isBoxes}}
+    <span class="ar-boxes">
+      {{#each boxes}}<span class="ar-box{{#if filled}} ar-filled{{/if}}" data-value="{{value}}"></span>{{/each}}
+    </span>
+    {{/if}}
+    {{#if isBar}}<span class="ar-bar" style="--ar-fill: {{fill}}"></span>{{/if}}
+    <span class="ar-stat-value">{{text}}</span>
+  </span>
+  {{#if nudgeable}}
+  <span class="ar-nudges">
+    <button type="button" data-nudge="-1" tabindex="-1" aria-label="−">−</button>
+    <button type="button" data-nudge="1" tabindex="-1" aria-label="+">+</button>
+  </span>
+  {{/if}}
+</li>
