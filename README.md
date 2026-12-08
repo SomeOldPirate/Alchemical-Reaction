@@ -21,9 +21,10 @@ world's module settings. No build step is needed.
 
 ### Publishing a release
 
-Create a GitHub release with a tag like `v0.6.0` (matching `version` in `module.json`). The
-release workflow attaches `module.json` and `alchemical-reaction.zip` to it, with the version
-and download link set from the tag, and the manifest URL above starts offering it.
+Push a tag like `v0.6.0` (matching `version` in `module.json`), or publish a GitHub release
+with that tag. The release workflow creates the release if needed, with that version's
+CHANGELOG section as its notes, and attaches `module.json` and `alchemical-reaction.zip`, with
+the version and download link set from the tag. The manifest URL above then offers it.
 
 Requires Foundry VTT v14.
 

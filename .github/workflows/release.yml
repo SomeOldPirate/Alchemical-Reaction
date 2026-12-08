@@ -1,10 +1,13 @@
-# Publishing a GitHub release tagged vX.Y.Z attaches the two files Foundry needs:
-#   module.json (version and download link set from the tag) and alchemical-reaction.zip.
-# The manifest link in module.json points at the latest release's module.json, so Foundry
-# sees each new release as an update.
+# Pushing a tag vX.Y.Z (or publishing a GitHub release with that tag) builds the release:
+# it is created if it does not exist yet, with the version's CHANGELOG section as notes, and
+# gets the two files Foundry needs: module.json (version and download link set from the tag)
+# and alchemical-reaction.zip. The manifest link in module.json points at the latest
+# release's module.json, so Foundry sees each new release as an update.
 name: Release
 
 on:
+  push:
+    tags: ["v*"]
   release:
     types: [published]
 
@@ -14,13 +17,14 @@ permissions:
 jobs:
   package:
     runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || github.ref_name }}
+      REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Set version and download link from the tag
-        env:
-          TAG: ${{ github.event.release.tag_name }}
-          REPO: ${{ github.repository }}
         run: |
           VERSION="${TAG#v}"
           DOWNLOAD="https://github.com/${REPO}/releases/download/${TAG}/alchemical-reaction.zip"
@@ -30,8 +34,14 @@ jobs:
       - name: Build the zip
         run: zip -r alchemical-reaction.zip module.json scripts styles templates lang README.md CHANGELOG.md
 
-      - name: Attach to the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name }}
-        run: gh release upload "$TAG" module.json alchemical-reaction.zip --clobber
+      - name: Create the release if needed
+        run: |
+          if ! gh release view "$TAG" --repo "$REPO" > /dev/null 2>&1; then
+            VERSION="${TAG#v}"
+            awk -v v="$VERSION" '/^## /{p = index($0, "## " v " ") == 1; next} p' CHANGELOG.md > notes.md
+            TITLE="$(grep -m1 "^## ${VERSION} " CHANGELOG.md | sed 's/^## //')"
+            gh release create "$TAG" --repo "$REPO" --title "${TITLE:-$TAG}" --notes-file notes.md --verify-tag
+          fi
+
+      - name: Attach module.json and the zip
+        run: gh release upload "$TAG" module.json alchemical-reaction.zip --repo "$REPO" --clobber
