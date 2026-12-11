@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.8.0 — Round 8: polish, themes and compatibility
+
+- **Themes** (`scripts/theme/`): the stage, party strip, chat and GM palette share one set of
+  theme tokens (colours, fonts, corner rounding). A theme overrides only those tokens, through
+  one generated `<style>` element inside the module's CSS layer, removed when the stage is off.
+  - Bundled themes for GUMSHOE (`investigator`) and Between the Devil & the Deep (`bdnd`),
+    using fonts those systems already load.
+  - **Stage theme** settings menu (GM): base theme (matches the system, or the module default)
+    plus optional accent colour, heading and text fonts (from `CONFIG.fontDefinitions`) and
+    corner rounding, with a live preview and no save button.
+  - `api.registerTheme(systemId, theme)` and `api.getTheme()`. Themes can carry variants that
+    apply while `<body>` has a class, for a system's own night mode. Every value is checked
+    (`CSS.supports`, no characters that could end a declaration); bad ones are dropped with a
+    warning.
+- **Styles** reworked onto the shared tokens: no colours left hard-coded in components; title
+  cards keep their own light colour over the art whatever the theme.
+- **Stage refreshes are queued**: calls that arrive while one runs merge into one more run, so
+  toggling the stage quickly, or changing the chat mode mid-refresh, can no longer leave a
+  half-built or half-closed stage. Checked with ten and eleven rapid toggles, which end exactly
+  at the full stage or the stock page.
+- **Fixed:** the GM palette's scene headings showed raw keys (`Palette.Scenes.*` against the
+  lang file's `Palette.scenes.*`).
+- **Fixed:** the party strip's bar level used `--ar-fill`, the same name as the theme's fill
+  colour; it is now `--ar-bar-level`.
+- **Accessibility:** the strip's − / + buttons have spoken labels ("Decrease Health"); Escape in
+  the GM palette returns focus to the panel's button.
+- **Localisation pass:** every key used in code and templates exists in `lang/en.json`, none
+  is unused, and no English is written into templates or scripts.
+- **Deprecation sweep:** every Foundry API the module calls was checked against the v14 type
+  definitions; none is deprecated.
+- **README** rewritten as the full guide: settings, themes, a section for system authors
+  (mapping and theme registration), the compatibility checklist and known limits.
+
 ## 0.7.0 — Round 7: narrative chat
 
 - **Stage chat** (`scripts/chat/stage-chat.js`): frameless ApplicationV2 on the stage, inserted

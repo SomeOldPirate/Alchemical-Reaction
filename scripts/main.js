@@ -13,6 +13,8 @@ import { MoodManager } from "./moods/manager.js";
 import { MoodEditor } from "./moods/editor.js";
 import { GMPalette } from "./palette/palette.js";
 import { StageChat } from "./chat/stage-chat.js";
+import { getTheme, holdTheme, refreshTheme, registerTheme, releaseTheme } from "./theme/themes.js";
+import { ThemeConfig, ThemeSettings } from "./theme/config.js";
 
 const L = "ALCHEMICAL_REACTION";
 
@@ -74,8 +76,37 @@ async function toggleStage(force) {
  * @param {boolean} [options.titleCard=false]    Play the scene's title card.
  * @param {boolean} [options.moodChanged=false]  A new mood was applied: play its title card.
  */
-async function refreshStage({ titleCard = false, moodChanged = false } = {}) {
-  if ( !game.ready ) return;
+function refreshStage({ titleCard = false, moodChanged = false } = {}) {
+  if ( !game.ready ) return Promise.resolve();
+  // Refreshes run one at a time, and calls that arrive meanwhile merge into one more run, so
+  // rapid toggling can never leave a half-built or half-closed stage behind.
+  pendingRefresh = {
+    titleCard: !!(pendingRefresh?.titleCard || titleCard),
+    moodChanged: !!(pendingRefresh?.moodChanged || moodChanged)
+  };
+  if ( refreshQueued ) return refreshChain;
+  refreshQueued = true;
+  refreshChain = refreshChain.then(async () => {
+    refreshQueued = false;
+    const options = pendingRefresh;
+    pendingRefresh = null;
+    await applyStageState(options);
+  }).catch(err => console.error(`${MODULE_ID} | Could not update the stage.`, err));
+  return refreshChain;
+}
+
+/** The current refresh, and whether another is already queued after it. */
+let refreshChain = Promise.resolve();
+let refreshQueued = false;
+let pendingRefresh = null;
+
+async function applyStageState({ titleCard = false, moodChanged = false } = {}) {
+  if ( chatRestart ) {
+    chatRestart = false;
+    const closing = stageChat;
+    stageChat = null;
+    await closing?.close({ animate: false });
+  }
   const scene = game.scenes.viewed ?? null;
   const show = shouldShowStage(scene);
   const hideSidebar = show && !game.user.isGM && !getSetting(SETTINGS.PLAYER_SIDEBAR);
@@ -83,6 +114,9 @@ async function refreshStage({ titleCard = false, moodChanged = false } = {}) {
   const chat = show && (getSetting(SETTINGS.CHAT_MODE) !== "off");
   document.body.classList.toggle(BODY_CLASSES.HIDE_SIDEBAR, hideSidebar);
   document.body.classList.toggle(BODY_CLASSES.CHAT, chat);
+
+  if ( show ) holdTheme("stage");
+  else releaseTheme("stage");
 
   if ( !show ) {
     const closing = [palette, stageChat, partyStrip, stageView];
@@ -116,12 +150,13 @@ async function refreshStage({ titleCard = false, moodChanged = false } = {}) {
 /* -------------------------------------------- */
 
 /** Start the stage chat afresh, for a new mode or a change in who has the sidebar. */
-async function restartChat() {
-  const closing = stageChat;
-  stageChat = null;
-  await closing?.close({ animate: false });
-  await refreshStage();
+function restartChat() {
+  chatRestart = true;
+  return refreshStage();
 }
+
+/** Close the stage chat at the start of the next refresh, so it is rebuilt. */
+let chatRestart = false;
 
 function registerSettings() {
   const fields = foundry.data.fields;
@@ -255,6 +290,24 @@ function registerSettings() {
     default: { left: null, top: null, collapsed: false }
   });
 
+  game.settings.register(MODULE_ID, SETTINGS.THEME, {
+    name: `${L}.Settings.Theme.Name`,
+    scope: "world",
+    config: false,
+    type: ThemeSettings,
+    default: {},
+    onChange: () => refreshTheme()
+  });
+
+  game.settings.registerMenu(MODULE_ID, "themeConfig", {
+    name: `${L}.Settings.ThemeConfig.Name`,
+    label: `${L}.Settings.ThemeConfig.Label`,
+    hint: `${L}.Settings.ThemeConfig.Hint`,
+    icon: "fa-solid fa-palette",
+    type: ThemeConfig,
+    restricted: true
+  });
+
   game.settings.registerMenu(MODULE_ID, "mappingEditor", {
     name: `${L}.Settings.MappingEditor.Name`,
     label: `${L}.Settings.MappingEditor.Label`,
@@ -273,6 +326,8 @@ function createApi() {
   return Object.freeze({
     registerMapping,
     registerAction,
+    registerTheme,
+    getTheme,
     getMapping,
     getStats,
     isStageActive,

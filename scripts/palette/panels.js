@@ -25,8 +25,8 @@ export function scenesContext() {
   const other = all.filter(s => !s.navigation).sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang));
   return {
     groups: [
-      { label: "ALCHEMICAL_REACTION.Palette.Scenes.Navigation", rows: nav.map(row) },
-      { label: "ALCHEMICAL_REACTION.Palette.Scenes.Other", rows: other.map(row) }
+      { label: "ALCHEMICAL_REACTION.Palette.scenes.Navigation", rows: nav.map(row) },
+      { label: "ALCHEMICAL_REACTION.Palette.scenes.Other", rows: other.map(row) }
     ].filter(g => g.rows.length),
     filter: all.length > 8
   };

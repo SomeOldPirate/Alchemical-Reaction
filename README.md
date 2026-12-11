@@ -1,11 +1,24 @@
 # Alchemical Reaction
 
-A Foundry VTT v14 module that gives Foundry a cinematic, theatre-of-the-mind "stage"
-presentation, while keeping all of Foundry's automation, systems and modules underneath.
+A Foundry VTT v14 module that gives Foundry a cinematic, theatre-of-the-mind **stage**: full-screen
+scene art, a live party strip, one-click moods, a GM palette and chat restyled for the stage. All
+of Foundry's own automation, systems and modules keep working underneath, and turning the stage
+off returns stock Foundry at once.
 
-> **Status: round 7 (narrative chat).** Stage scenes, the data mapping, the party strip, moods,
-> the GM palette and stage chat work. The final polish comes in round 8.
-> See `CHANGELOG.md`.
+> **Status: 0.8.0, feature-complete for version 1.** Waiting on the live-world checklist below
+> before 1.0.0. See `CHANGELOG.md`.
+
+- [Install](#install)
+- [Stage scenes](#stage-scenes)
+- [Using the stage](#using-the-stage)
+- [Party strip](#party-strip)
+- [Moods](#moods)
+- [GM palette](#gm-palette)
+- [Chat on the stage](#chat-on-the-stage)
+- [Themes](#themes)
+- [Data mapping](#data-mapping)
+- [API](#api) and [supporting Alchemical Reaction in a system](#supporting-alchemical-reaction-in-a-system)
+- [Compatibility checklist](#compatibility-checklist)
 
 ## Install
 
@@ -17,48 +30,53 @@ https://github.com/SomeOldPirate/Alchemical-Reaction/releases/latest/download/mo
 
 Foundry then offers updates whenever a new release is published. Or copy (or `git clone`) this
 folder to `Data/modules/alchemical-reaction/`. Either way, enable **Alchemical Reaction** in a
-world's module settings. No build step is needed.
+world's module settings. No build step is needed. Requires Foundry VTT v14.
 
 ### Publishing a release
 
-Push a tag like `v0.6.0` (matching `version` in `module.json`), or publish a GitHub release
-with that tag. The release workflow creates the release if needed, with that version's
-CHANGELOG section as its notes, and attaches `module.json` and `alchemical-reaction.zip`, with
-the version and download link set from the tag. The manifest URL above then offers it.
+Push a tag like `v0.8.0` (matching `version` in `module.json`), or publish a GitHub release with
+that tag. The release workflow creates the release if needed, with that version's CHANGELOG
+section as its notes, and attaches `module.json` and `alchemical-reaction.zip`, with the version
+and download link set from the tag. The manifest URL above then offers it.
 
-Requires Foundry VTT v14.
-
-## Making a stage scene
+## Stage scenes
 
 Open a scene's configuration. On the **Basics** tab, under **Alchemical Reaction stage**:
 
 | Option | What it does |
 | --- | --- |
 | Stage scene | Show this scene on the stage instead of the canvas. Scenes without it show normal Foundry. |
-| Stage image | Image or video (webm, mp4) for the stage. Empty: use the background of the level being viewed. |
+| Stage image | Image or video (webm, mp4) for the stage. Empty: the background of the level being viewed. |
 | Fit | Cover (fill, crop edges), Contain (whole image, letterboxed) or Centre (actual size). |
 | Ambient overlay | Optional looping video or image over the stage image: rain, fog, embers. |
 | Overlay blend / opacity | How the overlay mixes in. Screen suits light effects on a dark background. |
 | Title card / subtitle | Fade the scene name, and an optional subtitle, in and out when people arrive. |
 
-These are stored in the scene's flags at `flags.alchemical-reaction.stage`.
+These are stored in the scene's flags at `flags.alchemical-reaction.stage`. Scene changes
+crossfade; the canvas underneath is never changed.
 
-## Use
+## Using the stage
 
-- **Shift + S** toggles stage view on and off, for you only. Rebind it under
-  *Configure Controls → Alchemical Reaction*. The stage shows only in stage scenes.
-- Turning stage view off returns the normal Foundry interface immediately.
-- **Shift + M** (GM) opens the mood list; see [Moods](#moods).
-- As GM on the stage, the [GM palette](#gm-palette) gives one-click scenes, moods, music and
-  party strip changes.
+| Key | |
+| --- | --- |
+| **Shift + S** | Stage view on or off, for you only. The stage shows only in stage scenes. |
+| **Shift + M** | (GM) The mood list. |
+| *unbound* | Collapse or expand the party strip. |
 
-### World settings
+Rebind any of these under *Configure Controls → Alchemical Reaction*. On the stage, the map
+controls, scene navigation, hotbar and player list are hidden; players also lose the sidebar
+unless the GM allows it.
 
-| Setting | Default | |
-| --- | --- | --- |
-| Always show the stage to players | On | Players always see the stage in stage scenes and can't switch it off. |
-| Players keep the sidebar on the stage | Off | Let players keep chat and the other sidebar tabs on the stage. |
-| Scene crossfade (ms) | 800 | Fade length between scenes and backgrounds. 0 is instant. |
+### Settings
+
+| Setting | Who | Default | |
+| --- | --- | --- | --- |
+| Always show the stage to players | World | On | Players always see the stage in stage scenes and can't switch it off. |
+| Players keep the sidebar on the stage | World | Off | Let players keep chat and the other sidebar tabs on the stage. |
+| Scene crossfade (ms) | World | 800 | Fade length between scenes, backgrounds and moods. 0 is instant. |
+| Chat on the stage | Each user | Fading | Fading messages, a translucent panel, or off. See [Chat](#chat-on-the-stage). |
+| Stage theme | World (GM) | Matches the system | Colours and fonts. See [Themes](#themes). |
+| Party strip mapping | World (GM) | — | Which actor values the strip shows. See [Data mapping](#data-mapping). |
 
 ## Party strip
 
@@ -66,25 +84,28 @@ A row of character cards along the bottom of the stage, shown whenever the stage
 
 - **Who is on it:** every player-owned actor, by name, with no setup. As GM, drag an actor from
   the Actors directory onto the strip to add it (a ship, a hireling), drag cards to reorder them,
-  and right-click a card to remove it or reset the strip. Changes apply to everyone.
+  and right-click a card to remove it or reset the strip. The GM palette does the same in one
+  click. Changes apply to everyone.
 - **Each card** shows the portrait, name, optional subtitle and up to four values from the
   mapping, as bars, pips, tracks, numbers or text. Values update live, whatever changed them.
 - **Edit in place** (owners and the GM), with no edit mode and no save button:
   - click a value and type; **Enter** or clicking away saves, **Escape** cancels;
   - **mouse wheel** over a value, or the small **− / +** buttons, nudge it;
-  - with a value focused (Tab to it), **+ / −** or the arrow keys nudge it;
+  - with a value focused (Tab to it), **+ / −** or the arrow keys nudge it, **Enter** types;
   - click a box on a track or pips to set the value there; click the last filled box to clear it.
-  Nudges show at once and save after a short pause, so a fast wheel spin is one update.
-  Changed values pulse briefly.
-- **Hover** a card to see every mapped value; **click the portrait** to open the system's own sheet.
+
+  Nudges show at once and save after a short pause, so a fast wheel spin is one update. Changed
+  values pulse briefly.
+- **Hover** a card (or Tab into it) to see every mapped value; **click the portrait** to open the
+  system's own sheet.
 - **Action buttons** (rolls) appear on cards you own, if the mapping defines them.
-- **Collapse** to portraits only with the chevron at the end of the strip, or a keybinding you
-  set under *Configure Controls → Alchemical Reaction*. This is per user.
+- **Collapse** to portraits only with the chevron at the end of the strip. This is per user.
 
 ## Moods
 
 A mood is a saved bundle of atmosphere: art, overlay, colour grade, music and an optional title
-card. As GM, open the mood list with **Shift + M** or the masks button in the token controls.
+card. As GM, open the mood list with **Shift + M**, the masks button in the token controls, or
+the GM palette.
 
 - **Apply:** click a mood's name. Every client crossfades to it; its music starts, and with *Stop
   other music* ticked every other playlist and track fades out. The active mood is outlined.
@@ -97,7 +118,8 @@ card. As GM, open the mood list with **Shift + M** or the masks button in the to
   stage follows your edits live. Empty parts leave the scene's own settings: no image keeps the
   scene's image, and the overlay can be kept, removed or replaced.
 - **Colour grade:** brightness, contrast, saturation, hue shift and a tint colour, with presets
-  (warm, cold, night, sepia, noir, blood, dream). The grade fades with the crossfade setting.
+  (warm, cold, night, sepia, noir, blood, dream). The grade fades with the crossfade and only
+  ever affects the art, never the interface.
 - **Delete** (bin) asks first. A deleted active mood is cleared.
 
 Moods are listed under the scene they were saved for, then moods for any scene, then other
@@ -117,8 +139,10 @@ A small floating toolbar, shown only to the GM and only on the stage.
 | Exit | Leave stage view (Shift + S comes back). |
 
 - **Drag** the grip to move the palette; the chevron collapses it to a stub. Its position and
-  collapsed state are remembered per user. Panels open towards the middle of the screen.
-- Long lists get a **filter** box. **Escape** closes the open panel.
+  collapsed state are remembered per user, across browsers. Panels open towards the middle of
+  the screen.
+- Long lists get a **filter** box. **Escape** closes the open panel and returns focus to its
+  button.
 - Every panel follows changes made anywhere else (the sidebar, another GM, a macro) while open.
 
 ## Chat on the stage
@@ -147,11 +171,29 @@ Reaction → Chat on the stage*:
 - Foundry's own floating chat cards are hidden on the stage while stage chat is on, so
   messages do not show twice.
 
+## Themes
+
+The stage, party strip, chat and GM palette share one theme: colours, fonts and corner rounding.
+Mood grading never touches it, and title cards always stay light over the art.
+
+- **Matches the system** (default): systems with a theme bundled here or registered through
+  the API get it automatically. Bundled: **GUMSHOE** (amber on dark neutrals) and **Between
+  the Devil & the Deep** (tarred wood, parchment and brass, in the system's own fonts).
+  Other systems get the default.
+- **Alchemical Reaction default**: dark glass with a warm gold accent.
+- **Your own changes** on top of either: accent colour, heading font, text font (any font
+  Foundry knows, including the system's own) and corner rounding. *Module Settings →
+  Alchemical Reaction → Choose theme*. The window shows a live preview, the stage behind it
+  changes as you go, and *Clear my changes* goes back to the base theme.
+
+The theme is one `<style>` element inside the module's CSS layer, targeting only the module's
+own elements, and it is removed whenever the stage is off.
+
 ## Data mapping
 
-The party strip (next round) reads actors through a **mapping**: which values to show and how
-to draw them. The module never hard-codes a system. It uses the first of these that has an
-entry for the actor's type:
+The party strip reads actors through a **mapping**: which values to show and how to draw them.
+The module never hard-codes a system. It uses the first of these that has an entry for the
+actor's type:
 
 1. **World override**: your own mapping for this world, under *Module Settings → Alchemical
    Reaction → Edit mapping*. The editor lists which source each actor type uses now, and
@@ -178,7 +220,7 @@ entry for the actor's type:
 
 ```json
 {
-  "system": "gumshoe",
+  "system": "my-system",
   "actorTypes": {
     "character": {
       "portrait": "img",
@@ -186,6 +228,7 @@ entry for the actor's type:
       "stats": [
         { "label": "Health",    "value": "system.health.value",    "max": "system.health.max",    "display": "bar" },
         { "label": "Stability", "value": "system.stability.value", "max": "system.stability.max", "display": "bar" },
+        { "label": "Stress",    "value": "system.stress.value",    "max": 9,                      "display": "track" },
         { "label": "Sanity",    "value": "system.sanity.value",    "display": "number" }
       ],
       "actions": [
@@ -228,14 +271,10 @@ Available from `init` at `game.modules.get("alchemical-reaction").api`. The hook
 its argument, so it is the safe place to register.
 
 ```js
-Hooks.once("alchemicalReaction.ready", api => {
-  api.registerMapping("my-system", { actorTypes: { character: { stats: [ /* … */ ] } } });
-  api.registerAction("my-system.roll", (actor, { event, action }) => actor.roll());
-});
-
 const api = game.modules.get("alchemical-reaction").api;
 api.getMapping(actor);   // the resolved mapping for this actor, with its source
 api.getStats(actor);     // the mapped values read from this actor (invalid ones: valid: false)
+api.getTheme();          // the theme in use: base, tokens, variants and the GM's overrides
 api.isStageActive();     // this client's own stage toggle
 api.toggleStage();       // toggle; or toggleStage(true) / toggleStage(false)
 
@@ -251,9 +290,109 @@ api.moods.open();            // the mood list
 | --- | --- |
 | `registerMapping(systemId, mapping)` | Add or replace a system's mapping. Returns `false` if nothing usable was in it. |
 | `registerAction(id, fn)` | Register a named callback, called as `fn(actor, { event, action })`. |
+| `registerTheme(systemId, theme)` | Add or replace a system's stage theme. Returns `false` if nothing usable was in it. |
 | `getMapping(actor)` | Resolve the mapping in use for an actor. |
 | `getStats(actor)` | Read the mapped portrait, subtitle and values from an actor. Never throws. |
+| `getTheme()` | The theme in use. |
 
 The hook `alchemicalReaction.mappingChanged` fires when a mapping is registered or the world
 override changes.
 
+### Supporting Alchemical Reaction in a system
+
+A system (or a module for it) can ship its own mapping and theme, so the stage fits it with no
+setup. Both are plain data; nothing breaks if Alchemical Reaction is not installed.
+
+```js
+Hooks.once("alchemicalReaction.ready", api => {
+  api.registerMapping("my-system", {
+    actorTypes: {
+      character: {
+        subtitle: "system.playbook",
+        stats: [
+          { label: "MYSYS.Stress", value: "system.stress.value", max: 9, display: "track" },
+          { label: "MYSYS.Coin", value: "system.coin", display: "number" }
+        ],
+        actions: [{ label: "MYSYS.Roll", icon: "fa-dice", callback: "my-system.roll" }]
+      }
+    }
+  });
+  api.registerAction("my-system.roll", actor => game.mySystem.roll(actor));
+
+  api.registerTheme("my-system", {
+    label: "My System",
+    tokens: {
+      accent: "#ffe600",
+      surface: "rgb(16 16 18 / 0.85)",
+      text: "#f0ead0",
+      fontDisplay: "\"Orbitron\", sans-serif",   // a font the system already loads
+      radius: "0"
+    },
+    // Optional: different values while <body> has a class, e.g. the system's own night mode.
+    variants: { "my-night-mode": { accent: "#00e5ff" } }
+  });
+});
+```
+
+Theme tokens (all optional; anything left out keeps the default):
+
+| Token | Used for |
+| --- | --- |
+| `stageBg` | Behind the art, where it doesn't fill the screen. |
+| `surface`, `surfaceStrong`, `surfaceSoft` | Cards; toolbars and pop-up panels; large see-through panels. |
+| `border`, `hover` | Outlines; hovered buttons. |
+| `text`, `muted` | Text; secondary text. |
+| `accent` | Highlights, filled boxes, active choices. |
+| `track`, `fill` | Empty and filled parts of bars. |
+| `good`, `bad` | A die's highest and lowest result; negative values. |
+| `titleText` | Title cards (always over the art). |
+| `fontDisplay`, `fontBody` | Names, headings and totals; everything else. CSS `font-family` values. |
+| `radius` | Corner rounding, e.g. `"6px"` or `"0"`. |
+
+Colours are any CSS colour. Each value is checked; one that isn't valid is dropped with a
+console warning, and the rest still apply.
+
+## Compatibility checklist
+
+Foundry can't run where this module is built, so each release is checked by hand in a live v14
+world. Copy this list into the release's notes and tick it off.
+
+**Worlds**
+
+- [ ] **Simple Worldbuilding**: the automatic mapping shows something sensible with almost no
+  trackable data.
+- [ ] **D&D 5e**: a large system with many modules around it; strip, rolls and chat behave.
+- [ ] **GUMSHOE**: bundled mapping and theme; Health and Stability edits sync with the sheet.
+- [ ] **Between the Devil & the Deep**: bundled mapping and theme; Risk tracks and tests.
+- [ ] **One other narrative system** (Year Zero, PbtA or Forged in the Dark): pips, tracks and
+  small numbers look right.
+
+**Modules alongside**
+
+- [ ] **Dice So Nice**: 3D dice render above the stage; roll totals wait for them.
+- [ ] **A full UI theme** (e.g. Dorako UI): the stage is still readable. Note clashes; don't
+  fix their styles.
+- [ ] **A chat enhancer** (e.g. Monk's): chat works with the stage off; no duplicate messages
+  on the stage.
+- [ ] **A module that adds sidebar tabs**: the tabs come back correctly when the stage is off.
+
+**Every release**
+
+- [ ] No console errors or deprecation warnings on load, with the module alone and alongside
+  the modules above.
+- [ ] Turn the stage on and off ten times (Shift + S, quickly too): no leftover styling or
+  elements.
+- [ ] Edit a value on the strip as a player and as the GM; it saves and syncs to a second client.
+- [ ] Apply a mood; a second client crossfades to it, with its music and title card.
+- [ ] Switch scenes from the GM palette; players follow, with the title card.
+- [ ] Roll as a player on the stage; the compact card shows, and the full card opens.
+- [ ] Change the theme; the stage, strip, chat and palette all follow.
+- [ ] Disable the module and reload: the world looks exactly like stock Foundry.
+
+### Known limits
+
+- Buttons that a system wires up only inside the sidebar chat log may not work on the stage
+  chat; use the sidebar for those.
+- The party strip, chat and palette sit between the stage and Foundry's own interface. If a
+  UI module puts something large over the lower part of the screen, it may cover them.
+- Fonts in themes must already be loaded (by Foundry or the system); the module bundles none.

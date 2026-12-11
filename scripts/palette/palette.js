@@ -135,7 +135,9 @@ export class GMPalette extends HandlebarsApplicationMixin(ApplicationV2) {
     el.addEventListener("keydown", event => {
       if ( (event.key === "Escape") && this.#panel ) {
         event.stopPropagation();
-        this.#setPanel(null);
+        const panel = this.#panel;
+        // Close it and put keyboard focus back on the button that opened it.
+        this.#setPanel(null).then(() => this.element?.querySelector(`[data-panel="${panel}"]`)?.focus());
       }
     });
     el.addEventListener("input", event => {
@@ -195,7 +197,7 @@ export class GMPalette extends HandlebarsApplicationMixin(ApplicationV2) {
   #setPanel(panel) {
     if ( panel !== this.#panel ) this.#filter = "";
     this.#panel = panel;
-    this.render();
+    return this.render();
   }
 
   /* -------------------------------------------- */

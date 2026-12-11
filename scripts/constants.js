@@ -20,7 +20,8 @@ export const SETTINGS = Object.freeze({
   MOODS: "moods",
   ACTIVE_MOOD: "activeMood",
   PALETTE: "palette",
-  CHAT_MODE: "chatMode"
+  CHAT_MODE: "chatMode",
+  THEME: "theme"
 });
 
 /** Path helper for files inside the module folder. */

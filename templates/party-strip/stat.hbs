@@ -7,13 +7,13 @@
       {{#each boxes}}<span class="ar-box{{#if filled}} ar-filled{{/if}}" data-value="{{value}}"></span>{{/each}}
     </span>
     {{/if}}
-    {{#if isBar}}<span class="ar-bar" style="--ar-fill: {{fill}}"></span>{{/if}}
+    {{#if isBar}}<span class="ar-bar" style="--ar-bar-level: {{fill}}"></span>{{/if}}
     <span class="ar-stat-value">{{text}}</span>
   </span>
   {{#if nudgeable}}
   <span class="ar-nudges">
-    <button type="button" data-nudge="-1" tabindex="-1" aria-label="−">−</button>
-    <button type="button" data-nudge="1" tabindex="-1" aria-label="+">+</button>
+    <button type="button" data-nudge="-1" tabindex="-1" aria-label="{{localize "ALCHEMICAL_REACTION.PartyStrip.Decrease" label=label}}">−</button>
+    <button type="button" data-nudge="1" tabindex="-1" aria-label="{{localize "ALCHEMICAL_REACTION.PartyStrip.Increase" label=label}}">+</button>
   </span>
   {{/if}}
 </li>
