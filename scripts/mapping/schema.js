@@ -94,8 +94,16 @@ function normalizeStat(stat, where, errors) {
     errors.push(`${where}: needs a "label".`);
     return null;
   }
-  if ( !isPath(stat.value) ) {
-    errors.push(`${where} (${stat.label}): "value" must be a dot path such as "system.health.value".`);
+  let count = false;
+  if ( stat.count !== undefined ) {
+    if ( typeof stat.count === "boolean" ) count = stat.count;
+    else errors.push(`${where} (${stat.label}): "count" must be true or false; using false.`);
+  }
+  const value = count ? normalizeCountPaths(stat.value) : (isPath(stat.value) ? stat.value : null);
+  if ( value === null ) {
+    errors.push(count
+      ? `${where} (${stat.label}): a counted "value" must be a dot path or an array of dot paths.`
+      : `${where} (${stat.label}): "value" must be a dot path such as "system.health.value".`);
     return null;
   }
 
@@ -114,7 +122,12 @@ function normalizeStat(stat, where, errors) {
     errors.push(`${where} (${stat.label}): display "${display}" is not one of ${DISPLAY_MODES.join(", ")}; using "number".`);
     display = "number";
   }
-  if ( NEEDS_MAX.has(display) && (max === undefined) ) {
+  if ( count && (display === "text") ) {
+    errors.push(`${where} (${stat.label}): a counted stat cannot use display "text"; using "number".`);
+    display = "number";
+  }
+  // A counted stat's maximum defaults to the number of slots it counts.
+  if ( NEEDS_MAX.has(display) && (max === undefined) && !count ) {
     errors.push(`${where} (${stat.label}): display "${display}" needs a "max"; using "number".`);
     display = "number";
   }
@@ -125,16 +138,29 @@ function normalizeStat(stat, where, errors) {
     else errors.push(`${where} (${stat.label}): "step" must be a positive number; using 1.`);
   }
 
-  let editable = true;
-  if ( stat.editable !== undefined ) {
+  let editable = !count;
+  if ( count && (stat.editable === true) ) errors.push(`${where} (${stat.label}): a counted stat cannot be edited; using false.`);
+  else if ( stat.editable !== undefined ) {
     if ( typeof stat.editable === "boolean" ) editable = stat.editable;
-    else errors.push(`${where} (${stat.label}): "editable" must be true or false; using true.`);
+    else errors.push(`${where} (${stat.label}): "editable" must be true or false; using ${editable}.`);
   }
 
-  const out = { label: stat.label.trim(), value: stat.value, display, editable, step };
+  const out = { label: stat.label.trim(), value, display, editable, step };
+  if ( count ) out.count = true;
   if ( max !== undefined ) out.max = max;
   if ( min !== undefined ) out.min = min;
   return out;
+}
+
+/**
+ * The value of a counted stat: one dot path or a non-empty array of them. A single path is
+ * kept as a string so the normalised mapping still reads like the author wrote it.
+ * @returns {string|string[]|null}
+ */
+function normalizeCountPaths(value) {
+  if ( isPath(value) ) return value;
+  if ( Array.isArray(value) && value.length && value.every(isPath) ) return [...value];
+  return null;
 }
 
 /**
@@ -143,6 +169,8 @@ function normalizeStat(stat, where, errors) {
  *             called with the optional "args" array
  *   uuid:     a Macro UUID, e.g. "Macro.abc123" or a compendium macro UUID
  *   callback: an id registered with api.registerAction
+ *   api:      a function path under "game.", e.g. "game.duskwall.roll.action", called as
+ *             fn(actor, ...args) with its parent object as this (a system's own roll API)
  * For the brief's shorthand, "macro" is also accepted and read as one of the three:
  * "actor.*" is a function path, a UUID containing "Macro." is a macro, anything else a callback.
  */
@@ -160,6 +188,7 @@ function normalizeAction(action, where, errors) {
   if ( typeof action.function === "string" ) target.function = action.function.replace(/^actor\./, "");
   if ( typeof action.uuid === "string" ) target.uuid = action.uuid;
   if ( typeof action.callback === "string" ) target.callback = action.callback;
+  if ( typeof action.api === "string" ) target.api = action.api;
   if ( typeof action.macro === "string" ) {
     const m = action.macro;
     if ( m.startsWith("actor.") ) target.function = m.slice(6);
@@ -169,7 +198,11 @@ function normalizeAction(action, where, errors) {
 
   const kinds = Object.keys(target);
   if ( kinds.length !== 1 ) {
-    errors.push(`${where} (${action.label}): needs exactly one of "function", "uuid" or "callback".`);
+    errors.push(`${where} (${action.label}): needs exactly one of "function", "uuid", "callback" or "api".`);
+    return null;
+  }
+  if ( target.api && !(isPath(target.api) && target.api.startsWith("game.")) ) {
+    errors.push(`${where} (${action.label}): "api" must be a function path under "game.", such as "game.mysystem.roll".`);
     return null;
   }
   if ( target.function && !isPath(target.function) ) {

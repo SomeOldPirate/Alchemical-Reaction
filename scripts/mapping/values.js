@@ -52,7 +52,7 @@ function readStat(actor, stat, warn) {
   const result = {
     label: game.i18n.localize(stat.label),
     display: stat.display,
-    path: stat.value,
+    path: stat.count ? [stat.value].flat().join(",") : stat.value,
     step: stat.step,
     value: null,
     max: null,
@@ -60,6 +60,8 @@ function readStat(actor, stat, warn) {
     valid: false,
     editable: false
   };
+
+  if ( stat.count ) return readCount(actor, stat, result, warn);
 
   const raw = read(actor, stat.value);
   if ( (raw === undefined) || (raw === null) ) {
@@ -76,21 +78,65 @@ function readStat(actor, stat, warn) {
     return result;
   }
 
-  const bound = key => {
-    const spec = stat[key];
-    if ( spec === undefined ) return null;
-    if ( typeof spec === "number" ) return spec;
-    const n = Number(read(actor, spec));
-    if ( Number.isFinite(n) ) return n;
-    warn(spec, `(the ${key}) is not a number`);
-    return null;
-  };
-  const max = bound("max");
-  const min = bound("min");
+  const max = readBound(actor, stat, "max", warn);
+  const min = readBound(actor, stat, "min", warn);
 
   // A bar without a readable maximum still shows its value, as a number.
   const display = (BOUNDED.has(stat.display) && (max === null)) ? "number" : stat.display;
   return { ...result, display, value, max, min, valid: true, editable };
+}
+
+/**
+ * A counted stat: how many of its slots are filled. Each path may lead to an array or an
+ * object (every entry is a slot, nested objects included) or to a single value (one slot).
+ * A slot is filled when it holds true, a non-zero number or a non-blank string. The
+ * maximum, unless the mapping gives one, is the number of slots.
+ */
+function readCount(actor, stat, result, warn) {
+  let filled = 0;
+  let slots = 0;
+  let found = false;
+  for ( const path of [stat.value].flat() ) {
+    const raw = read(actor, path);
+    if ( raw === undefined ) {
+      warn(path, "was not found");
+      continue;
+    }
+    found = true;
+    for ( const leaf of leaves(raw) ) {
+      slots++;
+      if ( isFilled(leaf) ) filled++;
+    }
+  }
+  if ( !found ) return result;
+  const max = (stat.max === undefined) ? slots : readBound(actor, stat, "max", warn);
+  const min = readBound(actor, stat, "min", warn);
+  const display = (BOUNDED.has(stat.display) && !(max > 0)) ? "number" : stat.display;
+  return { ...result, display, value: filled, max, min, valid: true };
+}
+
+/** The leaf values under a value: itself, or every entry of an array or plain object. */
+function leaves(value, depth = 0) {
+  if ( (value === null) || (typeof value !== "object") || (depth > 4) ) return [value];
+  const entries = Array.isArray(value) ? value : Object.values(value);
+  return entries.flatMap(v => leaves(v, depth + 1));
+}
+
+function isFilled(v) {
+  if ( typeof v === "string" ) return v.trim().length > 0;
+  if ( typeof v === "number" ) return Number.isFinite(v) && (v !== 0);
+  return v === true;
+}
+
+/** A stat's max or min: a number as given, or read from a path. */
+function readBound(actor, stat, key, warn) {
+  const spec = stat[key];
+  if ( spec === undefined ) return null;
+  if ( typeof spec === "number" ) return spec;
+  const n = Number(read(actor, spec));
+  if ( Number.isFinite(n) ) return n;
+  warn(spec, `(the ${key}) is not a number`);
+  return null;
 }
 
 /** getProperty that cannot throw (a system getter on the path might). */

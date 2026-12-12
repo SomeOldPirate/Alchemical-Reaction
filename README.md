@@ -177,8 +177,14 @@ The stage, party strip, chat and GM palette share one theme: colours, fonts and 
 Mood grading never touches it, and title cards always stay light over the art.
 
 - **Matches the system** (default): systems with a theme bundled here or registered through
-  the API get it automatically. Bundled: **GUMSHOE** (amber on dark neutrals) and **Between
-  the Devil & the Deep** (tarred wood, parchment and brass, in the system's own fonts).
+  the API get it automatically. Bundled, each in the system's own fonts:
+  - **GUMSHOE**: amber on dark neutrals.
+  - **Between the Devil & the Deep**: tarred wood, parchment and brass.
+  - **CBR+PNK**: black on yellow, like its sheets; it switches to yellow on black when the
+    system's own theme setting is on Night.
+  - **Blades in the Dark** (Duskwall): soot and ash, blood-red stress, electroplasm-blue marks.
+  - **Vaesen**: the sheets' sepia ink and pale paper, turned dark for the stage.
+
   Other systems get the default.
 - **Alchemical Reaction default**: dark glass with a warm gold accent.
 - **Your own changes** on top of either: accent colour, heading font, text font (any font
@@ -207,6 +213,18 @@ actor's type:
      tracks (they fill up towards Taken Out), Booty and Coin, with Ability, Stability and Clutch
      Test buttons; NPCs show the two Risk tracks and the same tests; ships show Hands, Cannons,
      Provisions and Booty, with the ship's class as the subtitle.
+   - **CBR+PNK** (`cbrpnk-mk2`): runners show Stress (a track), Harm (filled harm slots, out
+     of five), Debt and Cred, with their handle as the subtitle and Action Roll, Resist,
+     Flashback and Take a Breather buttons; hunters show Threat; tracks show their progress.
+   - **Blades in the Dark** (`duskwall`): scoundrels show Stress, Trauma, Harm (filled harm
+     slots, out of six) and Coin, with Action Roll and Resist buttons; crews show Tier, Rep,
+     Heat, Wanted and Coin, with an Engagement Roll button; factions show Tier and Status;
+     clocks show their segments.
+   - **Vaesen** (`vaesen`): player characters show Physical and Mental conditions (boxes
+     ticked, Broken included, out of four), Experience and Resources; NPCs show their two
+     condition tracks; headquarters show Development Points. Vaesen rolls open from its sheets,
+     so there are no roll buttons; click a portrait for the sheet. Vaesen creatures use the
+     automatic mapping.
 4. **Automatic**: built from the system's trackable attributes, the same list Foundry offers
    for token bars, read from the actor itself (so systems with dynamic attributes work) and
    from its type if the actor gives nothing. Value + max pairs become bars, single values become
@@ -252,12 +270,27 @@ actor's type:
 | `display` | optional | `bar`, `pips`, `number`, `text` or `track` (a row of boxes). Default: `bar` if there is a `max`, else `number`. |
 | `editable` | optional | Default `true` (for owners and the GM). Set `false` for derived values. |
 | `step` | optional | How much the mouse wheel and + / − change the value. Default 1. |
+| `count` | optional | `true` to show how many slots are filled instead of a number. See below. |
+
+- **Counted stats.** Some systems keep harm or conditions as a row of text boxes or
+  checkboxes, not a number. With `"count": true`, `value` may be one dot path or a list of
+  them, each leading to an array, an object or a single value. Every entry is a slot; a slot
+  is filled if it holds text, `true` or a number other than 0. The stat shows the number of
+  filled slots, and `max` defaults to the number of slots. Counted stats can't be edited
+  from the strip (what goes in a slot belongs on the sheet), and can't use `text`.
+
+  ```json
+  { "label": "Harm", "value": ["system.harm.level1", "system.harm.level2"], "count": true, "display": "pips" }
+  ```
 
 - Each action has a `label`, an optional `icon` (`fa-dice` or `fa-solid fa-dice`) and exactly
   one target:
   - `"function": "rollTest"`: calls `actor.rollTest(...args)`. A path such as `"skills.roll"` works too. Optional `"args": [...]`.
   - `"uuid": "Macro.abc123"`: runs that macro, with `actor` and `event` in its scope.
   - `"callback": "my-id"`: calls a function registered with `api.registerAction`.
+  - `"api": "game.mysystem.roll.action"`: calls a function the system puts under `game`,
+    as `fn(actor, ...args)`, with its parent object as `this`. Use it for a system roll API
+    that takes the actor first. Only paths under `game.` are accepted.
   - The shorthand `"macro"` is also accepted: `"actor.rollTest"` is a function, a UUID
     containing `Macro.` is a macro, anything else is a callback.
 - Mistakes never break the module. Bad entries are dropped or fixed, with a warning in the
@@ -364,8 +397,12 @@ world. Copy this list into the release's notes and tick it off.
 - [ ] **D&D 5e**: a large system with many modules around it; strip, rolls and chat behave.
 - [ ] **GUMSHOE**: bundled mapping and theme; Health and Stability edits sync with the sheet.
 - [ ] **Between the Devil & the Deep**: bundled mapping and theme; Risk tracks and tests.
-- [ ] **One other narrative system** (Year Zero, PbtA or Forged in the Dark): pips, tracks and
-  small numbers look right.
+- [ ] **CBR+PNK**: bundled mapping and theme, day and Night; harm count follows the sheet;
+  the four roll buttons open the system's own rolls.
+- [ ] **Blades in the Dark (Duskwall)**: scoundrel, crew, faction and clock cards; Stress and
+  Coin edits sync; Action, Resist and Engagement buttons work.
+- [ ] **Vaesen**: conditions count up as boxes are ticked on the sheet; NPC tracks; theme fonts
+  (Acme, Libertine) load.
 
 **Modules alongside**
 

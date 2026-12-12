@@ -396,7 +396,7 @@
   .ar-party-strip .ar-stat[data-editable] .ar-stat-value { cursor: text; }
   .ar-party-strip .ar-stat[data-editable]:hover,
   .ar-party-strip .ar-stat[data-editable]:focus-visible {
-    background: rgb(255 255 255 / 0.07);
+    background: var(--ar-hover);
     outline: none;
   }
 
@@ -435,7 +435,7 @@
   .ar-party-strip .ar-box {
     width: var(--ar-box-size);
     height: var(--ar-box-size);
-    border: 1px solid rgb(255 255 255 / 0.45);
+    border: 1px solid color-mix(in srgb, var(--ar-card-fg) 45%, transparent);
     background: transparent;
   }
 
@@ -497,7 +497,7 @@
     line-height: 1;
     font-size: 0.9em;
     color: var(--ar-card-fg);
-    background: rgb(0 0 0 / 0.65);
+    background: var(--ar-surface-strong);
     border: 1px solid var(--ar-card-border);
     border-radius: var(--ar-radius-xs);
     cursor: pointer;
@@ -515,7 +515,7 @@
     padding: 0 0.25rem;
     font: inherit;
     color: var(--ar-card-fg);
-    background: rgb(0 0 0 / 0.6);
+    background: var(--ar-surface-strong);
     border: 1px solid var(--ar-accent);
     border-radius: var(--ar-radius-xs);
   }
@@ -543,7 +543,7 @@
     margin: 0;
     padding: 0;
     color: var(--ar-card-fg);
-    background: rgb(255 255 255 / 0.08);
+    background: var(--ar-hover);
     border: 1px solid var(--ar-card-border);
     border-radius: var(--ar-radius-xs);
     cursor: pointer;
@@ -824,7 +824,7 @@
   .ar-palette .ar-palette-filter {
     width: 100%;
     color: var(--ar-pal-fg);
-    background: rgb(255 255 255 / 0.06);
+    background: var(--ar-hover);
     border: 1px solid var(--ar-pal-border);
   }
 

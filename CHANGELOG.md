@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.9.0 — Round 9: CBR+PNK, Blades in the Dark and Vaesen
+
+- **Bundled mappings and themes** for three more systems, each checked against the system's
+  own data models:
+  - **CBR+PNK** (`cbrpnk-mk2`, 3.1.0): runners (Stress, Harm, Debt, Cred; Action Roll,
+    Resist, Flashback, Take a Breather), hunters (Threat) and tracks. Black-on-yellow theme
+    in Orbitron and Barlow Condensed, with a yellow-on-black variant that follows the system's
+    Night setting.
+  - **Blades in the Dark** (`duskwall`, 0.9.1): scoundrels (Stress, Trauma, Harm, Coin; Action
+    Roll, Resist), crews (Tier, Rep, Heat, Wanted, Coin; Engagement Roll), factions and clocks.
+    Soot-and-ash theme in Oswald and Crimson Pro.
+  - **Vaesen** (`vaesen`, 7.3.1): player characters (Physical and Mental conditions,
+    Experience, Resources), NPCs and headquarters. Sepia theme in Acme and Libertine. No roll
+    buttons: Vaesen's rolls need its sheet open.
+- **Counted stats** (`"count": true`): show how many slots of a row are filled (harm boxes,
+  condition checkboxes) from one path or a list of paths. `max` defaults to the slot count;
+  counted stats are read-only on the strip.
+- **System API actions** (`"api": "game.…"`): an action can call a function the system puts
+  under `game`, with the actor first. The bundled CBR+PNK and Blades mappings use this to reach
+  the systems' own roll dialogs. A missing function is reported, never thrown.
+- **Fixed:** light themes. Empty pips and boxes, the − / + buttons, the inline edit field
+  and some hover backgrounds still assumed dark surfaces (on a yellow card they were invisible
+  or black on black). They now follow the theme tokens.
+
 ## 0.8.0 — Round 8: polish, themes and compatibility
 
 - **Themes** (`scripts/theme/`): the stage, party strip, chat and GM palette share one set of

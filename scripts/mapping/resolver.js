@@ -2,7 +2,10 @@ import { MODULE_ID, SETTINGS, getSetting } from "../constants.js";
 import { normalizeSystemMapping } from "./schema.js";
 import { buildAutoMapping, buildAutoMappingForType } from "./auto.js";
 import bdnd from "./bundled/bdnd.js";
+import cbrpnk from "./bundled/cbrpnk-mk2.js";
+import duskwall from "./bundled/duskwall.js";
 import investigator from "./bundled/investigator.js";
+import vaesen from "./bundled/vaesen.js";
 
 /** Fired whenever a mapping source changes, so displays can re-read their actors. */
 export const MAPPING_CHANGED_HOOK = "alchemicalReaction.mappingChanged";
@@ -13,7 +16,10 @@ const registered = new Map();
 /** Mappings shipped with the module, keyed by system id. */
 const BUNDLED = Object.freeze({
   bdnd,
-  investigator
+  "cbrpnk-mk2": cbrpnk,
+  duskwall,
+  investigator,
+  vaesen
 });
 const bundledCache = new Map();
 

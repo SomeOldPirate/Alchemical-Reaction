@@ -41,6 +41,14 @@ export async function runAction(actor, action, { event } = {}) {
       if ( macro?.documentName !== "Macro" ) throw new Error(`no macro found at ${action.uuid}`);
       return await macro.execute({ actor, event });
     }
+    if ( action.api ) {
+      const parts = action.api.split(".");
+      const name = parts.pop();
+      const owner = foundry.utils.getProperty(globalThis, parts.join("."));
+      const fn = owner?.[name];
+      if ( typeof fn !== "function" ) throw new Error(`${action.api} is not a function (is its system active?)`);
+      return await fn.call(owner, actor, ...(action.args ?? []));
+    }
     if ( action.callback ) {
       const fn = callbacks.get(action.callback);
       if ( !fn ) throw new Error(`no callback registered as "${action.callback}"`);
