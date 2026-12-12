@@ -753,6 +753,10 @@
     position: fixed;
     left: 12px;
     top: 12px;
+    /* Level with system toolbars in #interface (core's app layer), so one parked where the
+       hidden scene controls were (CBR+PNK's, say) cannot cover the palette and its grip.
+       Still below Foundry's sidebar layer and its windows. */
+    z-index: var(--z-index-app, 30);
     color: var(--ar-pal-fg);
     font-family: var(--ar-font-body);
     font-size: var(--font-size-13, 13px);
@@ -939,7 +943,7 @@
   /* ------------------------------------------ */
 
   /* Core's own floating chat cards would repeat the stage chat. */
-  body.ar-stage.ar-stage-chat #chat-notifications { display: none; }
+  body.ar-stage.ar-stage-chat-on #chat-notifications { display: none; }
 
   .ar-stage-chat {
     --ar-chat-bg: var(--ar-surface-soft);
@@ -1043,6 +1047,8 @@
   /* Compact roll card: the total first */
   .ar-stage-chat .ar-roll-card {
     width: 100%;
+    height: auto;
+    min-height: 0;
     margin: 0;
     padding: 0.4rem 0.6rem;
     display: flex;

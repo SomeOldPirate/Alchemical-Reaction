@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.10.1 — Windows work on the stage
+
+- **Fixed: in stage mode, windows could not be closed with their X, and opened half off
+  screen.** The body class that marks "stage chat on" was `ar-stage-chat`, the same class as
+  the stage chat panel itself, so the panel's styling landed on `<body>` too: it shrank the
+  page to a 22rem box at the bottom left and turned pointer events off. Foundry v14 places
+  windows directly in `<body>`, so every window was offset by that box and its header
+  buttons ignored the mouse (Escape still worked). The body class is now `ar-stage-chat-on`.
+- **Fixed:** the GM palette could sit underneath a system's own toolbar in the top-left corner
+  (CBR+PNK's, for one), grip included, so it could not be used or dragged away. It now sits
+  level with Foundry's application layer, still below the sidebar and windows.
+- **Fixed:** compact roll cards in the stage chat were held at core's fixed button height.
+- Checked in a live v14 world (CBR+PNK and Between the Devil & the Deep): sheets open on
+  screen and close with their X, the party strip, stage chat, all four palette panels and the
+  player view work, and turning the stage off leaves the page as stock Foundry.
+
 ## 0.10.0 — Simpler theming
 
 - **One neutral look for every system**, instead of a theme per system. The party strip, chat

@@ -57,11 +57,16 @@ Later fixes:
   colour*. `api.registerTheme` is kept for systems; bundled per-system themes were removed.
 
 Layer order in the DOM: whatever holds `#board`, then the stage, party strip, chat, GM palette,
-then `#interface`. Body classes: `ar-stage`, `ar-stage-hide-sidebar`, `ar-stage-chat`. In stage
+then `#interface`. Body classes: `ar-stage`, `ar-stage-hide-sidebar`, `ar-stage-chat-on` (0.10.1; it was `ar-stage-chat`, which clashed with the chat panel class). In stage
 mode the CSS hides `#scene-controls`, `#scene-navigation`, `#hotbar` and `#players`, and
 `#sidebar` for players unless the GM allows it.
 
 ## Open bugs (seen by Mark in a live v14 world with CBR+PNK, and in the Demo world)
+
+**Both fixed in 0.10.1** (found live): the body class `ar-stage-chat` matched the chat panel's
+own class, so `<body>` got `position: fixed`, a 22rem width and `pointer-events: none`. v14
+windows are direct children of `<body>`, so they were offset and their buttons ignored clicks.
+The notes below are kept for history.
 
 ### 1. Windows opened in stage mode can't be closed with their X
 
