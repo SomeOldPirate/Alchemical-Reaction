@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.11.1 — Players: handouts and portraits
 
 - **Images shown to players open as cards on the stage**, as large as fits between the top of
   the screen and the party strip, at the picture's own shape. Like sheets, one card at a time.
