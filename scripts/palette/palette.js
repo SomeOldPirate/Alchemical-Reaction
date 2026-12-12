@@ -16,23 +16,19 @@ const PANELS = {
   party: "fa-solid fa-users"
 };
 
-/** Gap kept between the palette and the window edge, in pixels. */
-const EDGE = 4;
+/** Body property holding the rail's height, so Foundry's own tab rail can sit below it. */
+const RAIL_HEIGHT = "--ar-palette-rail-height";
+
+/** Body class while a palette panel is docked open. */
+const DOCK_OPEN = "ar-palette-docked";
 
 /**
- * The GM's floating toolbar on the stage: scenes, moods, music and the party strip, one click
- * each, plus "exit stage". Draggable by its grip and collapsible; where it sits and whether it
- * is collapsed are remembered per user.
+ * The GM's tools on the stage, docked on the right like Alchemy's GM panel: a rail of
+ * buttons (scenes, moods, music, party) above Foundry's own sidebar tabs, each opening its
+ * panel in the docked column. A palette panel and Foundry's sidebar share that column, so
+ * opening one closes the other. Leaving the stage is the Story / Tactical switch.
  */
 export class GMPalette extends HandlebarsApplicationMixin(ApplicationV2) {
-  /**
-   * @param {object} options
-   * @param {Function} options.onExit  Called by the "exit stage" button.
-   */
-  constructor({ onExit, ...options } = {}) {
-    super(options);
-    this.#onExit = onExit;
-  }
 
   static DEFAULT_OPTIONS = {
     id: `${MODULE_ID}-palette`,
@@ -41,8 +37,6 @@ export class GMPalette extends HandlebarsApplicationMixin(ApplicationV2) {
     window: { frame: false, positioned: false },
     actions: {
       togglePanel: GMPalette.#onTogglePanel,
-      toggleCollapsed: GMPalette.#onToggleCollapsed,
-      exitStage: GMPalette.#onExitStage,
       activateScene: GMPalette.#onActivateScene,
       viewScene: GMPalette.#onViewScene,
       applyMood: GMPalette.#onApplyMood,
@@ -64,8 +58,6 @@ export class GMPalette extends HandlebarsApplicationMixin(ApplicationV2) {
     panel: { template: modulePath("templates/palette/panel.hbs"), scrollable: [".ar-palette-scroll"] }
   };
 
-  #onExit;
-
   /** The open panel, or null. */
   #panel = null;
 
@@ -75,22 +67,16 @@ export class GMPalette extends HandlebarsApplicationMixin(ApplicationV2) {
   /** Text in the open panel's filter box. */
   #filter = "";
 
-  #onResize = () => this.#place(this.#position());
+  /** Keeps Foundry's tab rail below ours as the rail changes size. */
+  #railObserver = new ResizeObserver(entries => {
+    const height = entries[0]?.borderBoxSize?.[0]?.blockSize ?? entries[0]?.contentRect.height ?? 0;
+    document.body.style.setProperty(RAIL_HEIGHT, `${Math.round(height)}px`);
+  });
 
-  /** The stored position and collapsed state for this user. */
-  #state() {
-    const s = getSetting(SETTINGS.PALETTE) ?? {};
-    return { left: Number.isFinite(s.left) ? s.left : 12, top: Number.isFinite(s.top) ? s.top : 12, collapsed: !!s.collapsed };
-  }
-
-  #position() {
-    const { left, top } = this.#state();
-    return { left, top };
-  }
-
-  async #saveState(changes) {
-    await game.settings.set(MODULE_ID, SETTINGS.PALETTE, { ...this.#state(), ...changes });
-  }
+  /** Foundry's sidebar opened: it takes the docked column, so our panel closes. */
+  #onSidebar = (sidebar, collapsed) => {
+    if ( !collapsed && this.#panel ) this.#setPanel(null);
+  };
 
   /**
    * Insert after the stage chat or party strip: above the stage, strip and chat, below Foundry's
@@ -104,9 +90,6 @@ export class GMPalette extends HandlebarsApplicationMixin(ApplicationV2) {
   /** @override */
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-    const collapsed = this.#state().collapsed;
-    if ( collapsed ) this.#panel = null;
-    context.collapsed = collapsed;
     context.panel = this.#panel;
     context.buttons = Object.entries(PANELS).map(([id, icon]) => ({
       id, icon, label: `${L}.${id}.Title`, open: id === this.#panel
@@ -126,7 +109,6 @@ export class GMPalette extends HandlebarsApplicationMixin(ApplicationV2) {
   async _onFirstRender(context, options) {
     await super._onFirstRender(context, options);
     const el = this.element;
-    el.addEventListener("pointerdown", this.#onDragStart.bind(this));
     el.addEventListener("keydown", event => {
       if ( (event.key === "Escape") && this.#panel ) {
         event.stopPropagation();
@@ -140,14 +122,20 @@ export class GMPalette extends HandlebarsApplicationMixin(ApplicationV2) {
       this.#filter = event.target.value;
       this.#applyFilter();
     });
-    window.addEventListener("resize", this.#onResize);
+    this.#hook = Hooks.on("collapseSidebar", this.#onSidebar);
   }
+
+  /** The collapseSidebar hook id. */
+  #hook = null;
 
   /** @override */
   async _onRender(context, options) {
     await super._onRender(context, options);
-    this.element.classList.toggle("ar-collapsed", context.collapsed);
-    this.#place(this.#position());
+    document.body.classList.toggle(DOCK_OPEN, !!this.#panel);
+    // A render replaces the rail element: watch the new one.
+    this.#railObserver.disconnect();
+    const rail = this.element.querySelector(".ar-palette-bar");
+    if ( rail ) this.#railObserver.observe(rail);
     const input = this.element.querySelector("input[data-filter]");
     if ( input ) {
       input.value = this.#filter;
@@ -158,7 +146,10 @@ export class GMPalette extends HandlebarsApplicationMixin(ApplicationV2) {
   /** @override */
   async _preClose(options) {
     await super._preClose(options);
-    window.removeEventListener("resize", this.#onResize);
+    this.#railObserver.disconnect();
+    Hooks.off("collapseSidebar", this.#hook);
+    document.body.style.removeProperty(RAIL_HEIGHT);
+    document.body.classList.remove(DOCK_OPEN);
   }
 
   /* -------------------------------------------- */
@@ -188,56 +179,17 @@ export class GMPalette extends HandlebarsApplicationMixin(ApplicationV2) {
     }
   }
 
-  /** Open a panel (or close it with null). */
+  /** Open a panel (or close it with null). It shares the docked column with Foundry's sidebar. */
   #setPanel(panel) {
     if ( panel !== this.#panel ) this.#filter = "";
     this.#panel = panel;
+    if ( panel && ui.sidebar?.expanded ) ui.sidebar.collapse();
     return this.render();
   }
 
   /* -------------------------------------------- */
-  /*  Placement and dragging                      */
+  /*  Filter                                      */
   /* -------------------------------------------- */
-
-  /** Position the palette, kept inside the window, and pick which way its panel opens. */
-  #place({ left, top }) {
-    const el = this.element;
-    if ( !el ) return { left, top };
-    const bar = el.querySelector(".ar-palette-bar") ?? el;
-    const maxLeft = Math.max(EDGE, window.innerWidth - bar.offsetWidth - EDGE);
-    const maxTop = Math.max(EDGE, window.innerHeight - bar.offsetHeight - EDGE);
-    const x = Math.round(Math.min(Math.max(EDGE, left), maxLeft));
-    const y = Math.round(Math.min(Math.max(EDGE, top), maxTop));
-    el.style.left = `${x}px`;
-    el.style.top = `${y}px`;
-    el.classList.toggle("ar-open-up", y > (window.innerHeight / 2));
-    el.classList.toggle("ar-open-left", x > (window.innerWidth / 2));
-    return { left: x, top: y };
-  }
-
-  #onDragStart(event) {
-    const grip = event.target.closest("[data-drag]");
-    if ( !grip || (event.button !== 0) ) return;
-    event.preventDefault();
-    const el = this.element;
-    const start = { x: event.clientX, y: event.clientY, left: el.offsetLeft, top: el.offsetTop };
-    let last = { left: start.left, top: start.top };
-    grip.setPointerCapture(event.pointerId);
-    el.classList.add("ar-dragging");
-    const move = e => {
-      last = this.#place({ left: start.left + e.clientX - start.x, top: start.top + e.clientY - start.y });
-    };
-    const end = () => {
-      grip.removeEventListener("pointermove", move);
-      grip.removeEventListener("pointerup", end);
-      grip.removeEventListener("pointercancel", end);
-      el.classList.remove("ar-dragging");
-      if ( (last.left !== start.left) || (last.top !== start.top) ) this.#saveState(last);
-    };
-    grip.addEventListener("pointermove", move);
-    grip.addEventListener("pointerup", end);
-    grip.addEventListener("pointercancel", end);
-  }
 
   /** Hide rows that do not match the filter text. */
   #applyFilter() {
@@ -254,16 +206,6 @@ export class GMPalette extends HandlebarsApplicationMixin(ApplicationV2) {
   static #onTogglePanel(event, target) {
     const panel = target.dataset.panel;
     this.#setPanel(panel === this.#panel ? null : panel);
-  }
-
-  static async #onToggleCollapsed() {
-    this.#panel = null;
-    await this.#saveState({ collapsed: !this.#state().collapsed });
-    this.render();
-  }
-
-  static #onExitStage() {
-    this.#onExit?.();
   }
 
   /** One click moves everyone to the scene. */

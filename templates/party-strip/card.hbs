@@ -2,11 +2,11 @@
          {{#if card.draggable}}draggable="true"{{/if}}>
   {{#if card.canView}}
   <button type="button" class="ar-card-portrait" data-action="openSheet"
-          data-tooltip="{{card.name}}" aria-label="{{localize "ALCHEMICAL_REACTION.PartyStrip.OpenSheetOf" name=card.name}}">
+          aria-label="{{localize "ALCHEMICAL_REACTION.PartyStrip.OpenSheetOf" name=card.name}}">
     <img src="{{card.portrait}}" alt="" draggable="false">
   </button>
   {{else}}
-  <div class="ar-card-portrait ar-no-sheet" data-tooltip="{{card.name}}">
+  <div class="ar-card-portrait ar-no-sheet">
     <img src="{{card.portrait}}" alt="{{card.name}}" draggable="false">
   </div>
   {{/if}}
@@ -35,5 +35,14 @@
     <ul class="ar-card-stats">
       {{#each card.stats}}{{> "modules/alchemical-reaction/templates/party-strip/stat.hbs"}}{{/each}}
     </ul>
+    {{#if card.actions.length}}
+    <div class="ar-card-actions">
+      {{#each card.actions}}
+      <button type="button" data-action="runAction" data-index="{{index}}" data-tooltip="{{label}}" aria-label="{{label}}">
+        <i class="{{icon}}" inert></i>
+      </button>
+      {{/each}}
+    </div>
+    {{/if}}
   </div>
 </article>

@@ -143,7 +143,7 @@ async function applyStageState({ titleCard = false, moodChanged = false } = {}) 
     await closing.close({ animate: false });
   }
   if ( game.user.isGM ) {
-    palette ??= new GMPalette({ onExit: () => toggleStage(false) });
+    palette ??= new GMPalette();
     if ( !palette.rendered ) await palette.render({ force: true });
     else palette.refresh("scenes");
   }
@@ -288,7 +288,7 @@ function registerSettings() {
     }
   });
 
-  // Where the GM palette sits and whether it is collapsed, remembered for each user.
+  // Where the floating GM palette sat (before 0.12 docked it). Kept so stored values still load.
   game.settings.register(MODULE_ID, SETTINGS.PALETTE, {
     name: `${L}.Settings.Palette.Name`,
     scope: "user",

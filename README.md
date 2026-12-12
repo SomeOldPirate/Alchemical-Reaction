@@ -61,7 +61,7 @@ crossfade; the canvas underneath is never changed.
 | --- | --- |
 | **Shift + S** | Stage view on or off, for you only. The stage shows only in stage scenes. |
 | **Shift + M** | (GM) The mood list. |
-| *unbound* | Collapse or expand the party strip. |
+| *unbound* | Show or hide the party portraits. |
 
 Rebind any of these under *Configure Controls → Alchemical Reaction*. On the stage, the map
 controls, scene navigation, hotbar and player list are hidden; players also lose the sidebar
@@ -80,14 +80,16 @@ unless the GM allows it.
 
 ## Party strip
 
-A row of character cards along the bottom of the stage, shown whenever the stage is.
+A column of character portraits at the top right of the stage, beside the right-hand rails,
+shown whenever the stage is. Point at a portrait to see that character's card.
 
 - **Who is on it:** every player-owned actor, by name, with no setup. As GM, drag an actor from
-  the Actors directory onto the strip to add it (a ship, a hireling), drag cards to reorder them,
-  and right-click a card to remove it or reset the strip. The GM palette does the same in one
+  the Actors directory onto the portraits to add it (a ship, a hireling), drag portraits to
+  reorder them, and right-click one to remove it or reset the strip. The GM palette does the same in one
   click. Changes apply to everyone.
-- **Each card** shows the portrait, name, optional subtitle and up to four values from the
-  mapping, as bars, pips, tracks, numbers or text. Values update live, whatever changed them.
+- **Each card** shows the name, optional subtitle and every value from the mapping, as bars,
+  pips, tracks, numbers or text, with the action buttons underneath. Values update live,
+  whatever changed them.
 - **Edit in place** (owners and the GM), with no edit mode and no save button:
   - click a value and type; **Enter** or clicking away saves, **Escape** cancels;
   - **mouse wheel** over a value, or the small **− / +** buttons, nudge it;
@@ -96,10 +98,11 @@ A row of character cards along the bottom of the stage, shown whenever the stage
 
   Nudges show at once and save after a short pause, so a fast wheel spin is one update. Changed
   values pulse briefly.
-- **Hover** a card (or Tab into it) to see every mapped value; **click the portrait** to open the
-  system's own sheet.
+- **Point at** a portrait (or Tab to it) to see its card; **click the portrait** to open the
+  system's own sheet. Players only get a sheet for characters they are allowed to see.
 - **Action buttons** (rolls) appear on cards you own, if the mapping defines them.
-- **Collapse** to portraits only with the chevron at the end of the strip. This is per user.
+- **Hide** the portraits from the GM palette's Party panel, or with the keybinding. This is per
+  user.
 
 ## Moods
 
@@ -128,19 +131,19 @@ leaving the scene shows the next scene's own look, and coming back shows the moo
 
 ## GM palette
 
-A small floating toolbar, shown only to the GM and only on the stage.
+The GM's tools on the stage, docked on the right as in Alchemy: a rail of buttons above
+Foundry's own sidebar tabs. Each button opens its panel in a column at the right edge, where
+Foundry's sidebar opens; the two share that column, so opening one closes the other.
 
 | Button | Panel |
 | --- | --- |
 | Scenes | Navigation scenes in their order, then the rest. Click a scene to move everyone there; the eye views it yourself only. Stage scenes are marked. |
 | Moods | Moods for this scene and for any scene. Click to apply; **Save current** and **Clear** at the top; the full mood list at the bottom. |
 | Music | Every playlist. Click to play or stop it; the arrow shows its tracks, and a click plays or stops one. **Stop all** at the top. |
-| Party strip | Who is on the strip, with × to remove, and every other actor, one click to add. The strip's portraits-only toggle is at the top. |
-| Exit | Leave stage view (Shift + S comes back). |
+| Party | Who is on the strip, with × to remove, and every other actor, one click to add. **Hide the party** / **Show the party** is at the top. |
 
-- **Drag** the grip to move the palette; the chevron collapses it to a stub. Its position and
-  collapsed state are remembered per user, across browsers. Panels open towards the middle of
-  the screen.
+- Click an open panel's button again to close it. Leave the stage with **Tactical** at the
+  top of the screen (or Shift + S).
 - Long lists get a **filter** box. **Escape** closes the open panel and returns focus to its
   button.
 - Every panel follows changes made anywhere else (the sidebar, another GM, a macro) while open.

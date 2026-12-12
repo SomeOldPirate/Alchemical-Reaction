@@ -411,6 +411,9 @@ function restoreStatFocus(content, focus) {
 
 function isAfter(event, card) {
   const rect = card.getBoundingClientRect();
+  // The strip is a column on the stage layout and a row otherwise.
+  const column = getComputedStyle(card.parentElement).flexDirection.startsWith("column");
+  if ( column ) return event.clientY > (rect.top + (rect.height / 2));
   return event.clientX > (rect.left + (rect.width / 2));
 }
 

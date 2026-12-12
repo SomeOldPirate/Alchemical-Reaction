@@ -1112,8 +1112,9 @@
   }
 
   .ar-stage-bar .ar-dice-bar {
-    left: 1rem;
-    bottom: 1rem;
+    left: 50%;
+    bottom: 12px;
+    transform: translateX(-50%);
   }
 
   .ar-stage-bar button {
@@ -1147,9 +1148,6 @@
   }
 
   .ar-stage-bar .ar-dice-bar button:hover { color: var(--ar-accent); }
-
-  /* Room for the dice bar under the stage chat. */
-  body.ar-stage .ar-stage-chat { bottom: 4.75rem; }
 
   /* Hide everything but the art (the eye button). */
   :is(.ar-party-strip, .ar-stage-chat, .ar-palette) { transition: opacity 0.3s ease; }
@@ -1232,4 +1230,128 @@
     background: var(--ar-surface-strong);
     box-shadow: 0 12px 40px rgb(0 0 0 / 0.5);
   }
+
+  /* ---------------------------------------- */
+  /*  Right-hand dock, as in Alchemy: party    */
+  /*  portraits, then the rails (GM palette    */
+  /*  above Foundry's tabs), then one docked   */
+  /*  panel at the edge (a palette panel or    */
+  /*  Foundry's sidebar, never both)           */
+  /* ---------------------------------------- */
+
+  body.ar-stage {
+    --ar-dock-edge: 12px;
+    --ar-rail-width: 48px;
+    --ar-dock-column: var(--sidebar-width, 300px);
+    /* Foundry's tab rail sits this far from the right edge (the sidebar's padding and gutter),
+       and moves left by a column's width when its panel opens. */
+    --ar-rails-right: 20px;
+  }
+
+  body.ar-stage:is(.ar-palette-docked, :has(#sidebar-content.expanded)) {
+    --ar-rails-right: calc(20px + var(--ar-dock-column));
+  }
+
+  /* Party portraits sit beside the rails, or at the edge for players without the sidebar. */
+  body.ar-stage { --ar-party-right: calc(var(--ar-rails-right) + var(--ar-rail-width) + 10px); }
+  body.ar-stage.ar-stage-hide-sidebar { --ar-party-right: var(--ar-dock-edge); }
+
+  /* Foundry's rail starts below the palette's, and makes way for a docked palette panel. */
+  body.ar-stage #sidebar-tabs {
+    width: var(--ar-rail-width);
+    transition: transform 250ms ease;
+  }
+
+  body.ar-stage:has(> .ar-palette) #sidebar-tabs {
+    margin-top: calc(var(--ar-palette-rail-height, 0px) + 8px);
+  }
+
+  body.ar-stage.ar-palette-docked #sidebar-tabs { transform: translateX(calc(-1 * var(--ar-dock-column))); }
+
+  body.ar-stage .ar-palette {
+    left: auto;
+    top: var(--ar-dock-edge);
+    right: var(--ar-rails-right);
+    transition: right 250ms ease, opacity 0.3s ease;
+  }
+
+  body.ar-stage .ar-palette .ar-palette-bar {
+    width: var(--ar-rail-width);
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 0;
+    border-radius: 999px;
+    box-shadow: 0 6px 24px rgb(0 0 0 / 0.45);
+  }
+
+  body.ar-stage .ar-palette .ar-palette-button { border-radius: 50%; }
+
+  body.ar-stage .ar-palette .ar-palette-panel {
+    position: fixed;
+    top: var(--ar-dock-edge);
+    bottom: var(--ar-dock-edge);
+    left: auto;
+    right: var(--ar-dock-edge);
+    width: var(--ar-dock-column);
+    max-height: none;
+    padding: 0.75rem;
+    border-radius: 14px;
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.5);
+  }
+
+  /* Party: a column of portraits; pointing at one shows its full card beside it. */
+  body.ar-stage .ar-party-strip {
+    --ar-portrait: 3.5rem;
+    top: var(--ar-dock-edge);
+    right: var(--ar-party-right);
+    bottom: auto;
+    left: auto;
+    transform: none;
+    max-width: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+    transition: right 250ms ease, opacity 0.3s ease;
+  }
+
+  body.ar-stage .ar-party-strip .ar-card {
+    flex: none;
+    min-width: 0;
+    padding: 0.25rem;
+    border-radius: var(--ar-radius);
+  }
+
+  body.ar-stage .ar-party-strip .ar-card-body { display: none; }
+
+  body.ar-stage .ar-party-strip .ar-card-details {
+    top: 0;
+    bottom: auto;
+    left: auto;
+    right: calc(100% + 0.5rem);
+    min-width: 14rem;
+  }
+
+  /* Bridge so the pointer can cross from the portrait to the card. */
+  body.ar-stage .ar-party-strip .ar-card-details::after {
+    top: 0;
+    bottom: 0;
+    left: 100%;
+    right: auto;
+    width: 0.6rem;
+    height: auto;
+  }
+
+  body.ar-stage .ar-party-strip .ar-card-details .ar-card-actions { margin-top: 0.3rem; }
+
+  /* Keyboard focus shows the card; a click (which opens the sheet) does not keep it open. */
+  body.ar-stage .ar-party-strip .ar-card:focus-within:not(:hover, :has(:focus-visible)) .ar-card-details { display: none; }
+
+  body.ar-stage .ar-party-strip .ar-card.ar-drop-before { box-shadow: 0 -4px 0 var(--ar-accent), 0 6px 18px rgb(0 0 0 / 0.45); }
+  body.ar-stage .ar-party-strip .ar-card.ar-drop-after { box-shadow: 0 4px 0 var(--ar-accent), 0 6px 18px rgb(0 0 0 / 0.45); }
+
+  /* Hidden from the party panel or its keybinding. */
+  body.ar-stage .ar-party-strip.ar-collapsed .ar-card { display: none; }
+  body.ar-stage .ar-party-strip .ar-strip-toggle { display: none; }
+  body.ar-stage .ar-party-strip .ar-strip-controls { align-self: flex-end; }
+  body.ar-stage .ar-party-strip .ar-strip-empty { max-width: 12rem; }
 }

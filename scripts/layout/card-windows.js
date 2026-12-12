@@ -31,7 +31,7 @@ function cardWidth(app) {
   const own = Number(app.options?.position?.width);
   const fallback = Math.min(760, Math.max(520, window.innerWidth * 0.34));
   const width = (Number.isFinite(own) && (own > 0)) ? own : fallback;
-  return Math.round(Math.min(width, window.innerWidth - (2 * (EDGE + BESIDE))));
+  return Math.round(Math.min(width, cardArea().width));
 }
 
 /** The open card, if any. */
@@ -46,14 +46,35 @@ function isCardApp(app) {
   return isImage(app) || CARD_DOCUMENTS.has(app.document?.documentName);
 }
 
-/** The room a card has: below the mode switch, down to the party strip. */
+/** The left edge of whatever is docked on the right (rails, an open panel, party portraits). */
+function rightObstacle() {
+  const selectors = [
+    `#${MODULE_ID}-party-strip .ar-card`,
+    `#${MODULE_ID}-palette .ar-palette-bar`,
+    `#${MODULE_ID}-palette .ar-palette-panel:not([hidden])`,
+    "#sidebar-tabs",
+    "#sidebar-content.expanded"
+  ];
+  let left = window.innerWidth;
+  for ( const el of document.querySelectorAll(selectors.join(", ")) ) {
+    const rect = el.getBoundingClientRect();
+    if ( !rect.width || (getComputedStyle(el).opacity === "0") ) continue;
+    left = Math.min(left, rect.left);
+  }
+  return left;
+}
+
+/**
+ * The room a card has: below the mode switch, above the dice bar, and clear of what is docked
+ * on the right (kept centred, so the same margin is left on both sides).
+ */
 function cardArea() {
   const modeSwitch = document.querySelector(`#${MODULE_ID}-stage-bar .ar-mode-switch`);
   const top = modeSwitch ? Math.round(modeSwitch.getBoundingClientRect().bottom + (EDGE / 2)) : EDGE;
-  const strip = document.getElementById(`${MODULE_ID}-party-strip`);
-  const stripTop = strip?.getBoundingClientRect().top;
-  const bottom = (stripTop && (stripTop > window.innerHeight * 0.5)) ? stripTop - EDGE : window.innerHeight - EDGE;
-  return { top, height: Math.round(bottom - top), width: window.innerWidth - (2 * (EDGE + BESIDE)) };
+  const dice = document.querySelector(`#${MODULE_ID}-stage-bar .ar-dice-bar`)?.getBoundingClientRect();
+  const bottom = (dice?.height && (dice.top > window.innerHeight * 0.5)) ? dice.top - (EDGE / 2) : window.innerHeight - EDGE;
+  const margin = Math.max(EDGE + BESIDE, window.innerWidth - rightObstacle() + EDGE + BESIDE);
+  return { top, height: Math.round(bottom - top), width: Math.max(320, window.innerWidth - (2 * margin)) };
 }
 
 /** Where a sheet card sits: centred, as tall as the room allows. */

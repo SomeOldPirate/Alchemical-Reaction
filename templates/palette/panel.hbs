@@ -18,7 +18,7 @@
     {{/if}}
     {{#if party}}
     <button type="button" class="ar-palette-mini" data-action="toggleStrip">
-      <i class="fa-solid {{#if party.collapsed}}fa-up-right-and-down-left-from-center{{else}}fa-down-left-and-up-right-to-center{{/if}}" inert></i>
+      <i class="fa-solid {{#if party.collapsed}}fa-eye{{else}}fa-eye-slash{{/if}}" inert></i>
       {{#if party.collapsed}}{{localize "ALCHEMICAL_REACTION.PartyStrip.Expand"}}{{else}}{{localize "ALCHEMICAL_REACTION.PartyStrip.Collapse"}}{{/if}}
     </button>
     {{/if}}

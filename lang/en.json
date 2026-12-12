@@ -58,8 +58,8 @@
         "Hint": "Switch between the stage and the normal Foundry interface, for you only."
       },
       "ToggleStripCollapsed": {
-        "Name": "Collapse or expand the party strip",
-        "Hint": "Show the party strip as portraits only, or in full. Not bound by default."
+        "Name": "Show or hide the party",
+        "Hint": "Show or hide the party portraits on the stage. Not bound by default."
       },
       "OpenMoods": {
         "Name": "Open moods",
@@ -150,8 +150,8 @@
       "Reset": "Reset strip to player characters",
       "WorldActorsOnly": "Only actors in the Actors directory can join the party strip.",
       "Empty": "Drag actors here from the Actors directory.",
-      "Expand": "Show full cards",
-      "Collapse": "Portraits only",
+      "Expand": "Show the party",
+      "Collapse": "Hide the party",
       "Decrease": "Decrease {label}",
       "Increase": "Increase {label}"
     },
@@ -236,10 +236,6 @@
     },
     "Palette": {
       "Title": "GM palette",
-      "Drag": "Drag to move",
-      "Collapse": "Collapse the palette",
-      "Expand": "Expand the palette",
-      "Exit": "Exit stage view (Shift + S returns)",
       "Filter": "Filter",
       "scenes": {
         "Title": "Scenes",

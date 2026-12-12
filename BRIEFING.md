@@ -37,7 +37,8 @@ setting and API. `CHANGELOG.md` has a section per version.
    bars, pips, tracks and numbers; in-place edit, mouse wheel, nudges; roster by drag and drop.
 5. **Moods** (`scripts/moods/`): a library of colour grade + art + music + title card, applied
    live to every client.
-6. **GM palette** (`scripts/palette/`): a draggable bar with Scenes, Moods, Music and Party panels.
+6. **GM palette** (`scripts/palette/`): a rail docked on the right above Foundry's sidebar tabs
+   (0.12), with Scenes, Moods, Music and Party panels in the docked column.
 7. **Stage chat** (`scripts/chat/`): fade or panel mode, compact roll cards that wait for
    Dice So Nice, click to show the full card.
 8. Polish: shared theme tokens and a queued stage refresh, so rapid toggling is safe.
@@ -73,7 +74,7 @@ The notes below are kept for history.
 - Clicking the window's X does nothing. **Escape does close it.**
 - Seen with the CBR+PNK runner sheet opened from the party strip.
 - What has been ruled out in code:
-  - **Module listeners:** none on `document` or `window`, apart from the palette's resize. All
+  - **Module listeners:** none on `document` or `window`. All
     click, wheel and keydown handlers are scoped to the module's own elements.
   - **Pointer rules:** no stage-mode CSS touches `pointer-events` outside the module's elements.
   - **Covering layers:** the only full-screen layer is the stage view, which is opaque and has

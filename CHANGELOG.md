@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+Layout closer to Alchemy's: the bottom of the scene is clear except for the dice, and the
+GM's tools are docked on the right.
+
+- **GM palette docked on the right.** Scenes, Moods, Music and Party are a rail of buttons
+  above Foundry's own sidebar tabs. A panel opens in a column at the right edge, where
+  Foundry's sidebar opens, and the rails move aside for it; opening one closes the other. No
+  more floating toolbar to drag about; Tactical at the top leaves the stage.
+- **Party as portraits on the right**, beside the rails (at the very edge for players without
+  the sidebar). Pointing at a portrait shows the full card: every value, editable as before,
+  and the action buttons. Click the portrait for the sheet. Drag to reorder (GM).
+- **Dice bar at the bottom centre.** The stage chat drops down to the bottom left.
+- Sheets and shown images open between the mode switch and the dice bar, clear of the dock.
+- The party panel's toggle and the keybinding now show or hide the party portraits.
+
 ## 0.11.1 — Players: handouts and portraits
 
 - **Images shown to players open as cards on the stage**, as large as fits between the top of
