@@ -1,5 +1,6 @@
 import { MODULE_ID, SETTINGS, getSetting, modulePath } from "../constants.js";
 import { summarizeRoll } from "./roll-summary.js";
+import { insertLayer } from "../layers.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const L = "ALCHEMICAL_REACTION.Chat";
@@ -50,12 +51,7 @@ export class StageChat extends HandlebarsApplicationMixin(ApplicationV2) {
    * @override
    */
   _insertElement(element) {
-    const existing = document.getElementById(element.id);
-    if ( existing ) return existing.replaceWith(element);
-    const anchor = document.getElementById(`${MODULE_ID}-party-strip`)
-      ?? document.getElementById(`${MODULE_ID}-stage`) ?? document.getElementById("board");
-    if ( anchor ) anchor.after(element);
-    else document.body.append(element);
+    insertLayer(element, ["party-strip", "stage"]);
   }
 
   /** @override */

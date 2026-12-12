@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.1 — Stage placement fix
+
+- **Fixed:** on some worlds the stage appeared shifted down and to the right, at the size of
+  the canvas rather than the window, with a black band above it; the GM palette could be
+  missing. The stage, party strip, chat and palette were inserted next to `#board`, so when
+  Foundry keeps the canvas inside a container (one with a transform or containment, which
+  makes it the frame for fixed elements) they were drawn inside that container. Every layer
+  is now a direct child of `<body>`, placed after whatever holds the canvas, so it always
+  covers the window. One shared helper (`scripts/layers.js`) now does this for all four.
+
 ## 0.9.0 — Round 9: CBR+PNK, Blades in the Dark and Vaesen
 
 - **Bundled mappings and themes** for three more systems, each checked against the system's

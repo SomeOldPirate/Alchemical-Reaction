@@ -2,6 +2,7 @@ import { MODULE_ID, SETTINGS, getSetting, modulePath } from "./constants.js";
 import { StageSceneData } from "./scene-flags.js";
 import { getActiveMood } from "./moods/data.js";
 import { moodStateFor } from "./moods/apply.js";
+import { insertLayer } from "./layers.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -43,11 +44,7 @@ export class StageView extends HandlebarsApplicationMixin(ApplicationV2) {
    * @override
    */
   _insertElement(element) {
-    const existing = document.getElementById(element.id);
-    if ( existing ) return existing.replaceWith(element);
-    const board = document.getElementById("board");
-    if ( board ) board.after(element);
-    else document.body.prepend(element);
+    insertLayer(element);
   }
 
   /** @override */

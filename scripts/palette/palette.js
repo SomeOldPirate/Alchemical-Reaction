@@ -3,6 +3,7 @@ import { applyMood, clearMood, saveCurrentAsMood } from "../moods/apply.js";
 import { MoodManager } from "../moods/manager.js";
 import { addMember, removeMember } from "../party-roster.js";
 import { moodsContext, musicContext, partyContext, scenesContext } from "./panels.js";
+import { insertLayer } from "../layers.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const L = "ALCHEMICAL_REACTION.Palette";
@@ -97,13 +98,7 @@ export class GMPalette extends HandlebarsApplicationMixin(ApplicationV2) {
    * @override
    */
   _insertElement(element) {
-    const existing = document.getElementById(element.id);
-    if ( existing ) return existing.replaceWith(element);
-    const anchor = document.getElementById(`${MODULE_ID}-chat`)
-      ?? document.getElementById(`${MODULE_ID}-party-strip`)
-      ?? document.getElementById(`${MODULE_ID}-stage`) ?? document.getElementById("board");
-    if ( anchor ) anchor.after(element);
-    else document.body.append(element);
+    insertLayer(element, ["chat", "party-strip", "stage"]);
   }
 
   /** @override */

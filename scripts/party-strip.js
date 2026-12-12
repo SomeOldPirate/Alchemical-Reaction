@@ -3,6 +3,7 @@ import { getStats } from "./mapping/values.js";
 import { runAction } from "./mapping/actions.js";
 import { addMember, getMembers, removeMember, resetRoster, setOrder } from "./party-roster.js";
 import { StatEditor } from "./stat-editor.js";
+import { insertLayer } from "./layers.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const L = "ALCHEMICAL_REACTION.PartyStrip";
@@ -137,11 +138,7 @@ export class PartyStrip extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** Place the strip just above the stage layer, still below Foundry's interface. @override */
   _insertElement(element) {
-    const existing = document.getElementById(element.id);
-    if ( existing ) return existing.replaceWith(element);
-    const anchor = document.getElementById(`${MODULE_ID}-stage`) ?? document.getElementById("board");
-    if ( anchor ) anchor.after(element);
-    else document.body.prepend(element);
+    insertLayer(element, ["stage"]);
   }
 
   /** @override */
