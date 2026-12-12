@@ -75,7 +75,7 @@ unless the GM allows it.
 | Players keep the sidebar on the stage | World | Off | Let players keep chat and the other sidebar tabs on the stage. |
 | Scene crossfade (ms) | World | 800 | Fade length between scenes, backgrounds and moods. 0 is instant. |
 | Chat on the stage | Each user | Fading | Fading messages, a translucent panel, or off. See [Chat](#chat-on-the-stage). |
-| Stage theme | World (GM) | Matches the system | Colours and fonts. See [Themes](#themes). |
+| Stage accent colour | World (GM) | Empty (gold) | Highlights and filled boxes. See [Themes](#themes). |
 | Party strip mapping | World (GM) | — | Which actor values the strip shows. See [Data mapping](#data-mapping). |
 
 ## Party strip
@@ -173,27 +173,20 @@ Reaction → Chat on the stage*:
 
 ## Themes
 
-The stage, party strip, chat and GM palette share one theme: colours, fonts and corner rounding.
-Mood grading never touches it, and title cards always stay light over the art.
+The stage, party strip, chat and GM palette share one neutral look, the same for every system:
 
-- **Matches the system** (default): systems with a theme bundled here or registered through
-  the API get it automatically. Bundled, each in the system's own fonts:
-  - **GUMSHOE**: amber on dark neutrals.
-  - **Between the Devil & the Deep**: tarred wood, parchment and brass.
-  - **CBR+PNK**: black on yellow, like its sheets; it switches to yellow on black when the
-    system's own theme setting is on Night.
-  - **Blades in the Dark** (Duskwall): soot and ash, blood-red stress, electroplasm-blue marks.
-  - **Vaesen**: the sheets' sepia ink and pale paper, turned dark for the stage.
+- **Light or dark** follows Foundry's own interface setting (*Configure Settings → User
+  Interface*). The strip, chat and palette go light with a light interface; the stage and its
+  title cards stay dark, since they sit on the scene art. Mood grading never touches any of it.
+- **Accent colour**: one world setting, *Stage accent colour*, for highlights, filled boxes
+  and active choices. Leave it empty for the default gold.
+- **A system's own look**: a system (or a module for it) can register a theme through the
+  API, and it is used automatically. See [Supporting Alchemical Reaction in a
+  system](#supporting-alchemical-reaction-in-a-system). The module ships none of its own, so
+  there's nothing to keep in step with each system's style.
 
-  Other systems get the default.
-- **Alchemical Reaction default**: dark glass with a warm gold accent.
-- **Your own changes** on top of either: accent colour, heading font, text font (any font
-  Foundry knows, including the system's own) and corner rounding. *Module Settings →
-  Alchemical Reaction → Choose theme*. The window shows a live preview, the stage behind it
-  changes as you go, and *Clear my changes* goes back to the base theme.
-
-The theme is one `<style>` element inside the module's CSS layer, targeting only the module's
-own elements, and it is removed whenever the stage is off.
+The colours are one `<style>` element inside the module's CSS layer, targeting only the
+module's own elements, and it is removed whenever the stage is off.
 
 ## Data mapping
 
@@ -307,7 +300,7 @@ its argument, so it is the safe place to register.
 const api = game.modules.get("alchemical-reaction").api;
 api.getMapping(actor);   // the resolved mapping for this actor, with its source
 api.getStats(actor);     // the mapped values read from this actor (invalid ones: valid: false)
-api.getTheme();          // the theme in use: base, tokens, variants and the GM's overrides
+api.getTheme();          // the theme in use: the system's registered theme and the GM's accent
 api.isStageActive();     // this client's own stage toggle
 api.toggleStage();       // toggle; or toggleStage(true) / toggleStage(false)
 
@@ -395,14 +388,13 @@ world. Copy this list into the release's notes and tick it off.
 - [ ] **Simple Worldbuilding**: the automatic mapping shows something sensible with almost no
   trackable data.
 - [ ] **D&D 5e**: a large system with many modules around it; strip, rolls and chat behave.
-- [ ] **GUMSHOE**: bundled mapping and theme; Health and Stability edits sync with the sheet.
-- [ ] **Between the Devil & the Deep**: bundled mapping and theme; Risk tracks and tests.
-- [ ] **CBR+PNK**: bundled mapping and theme, day and Night; harm count follows the sheet;
+- [ ] **GUMSHOE**: bundled mapping; Health and Stability edits sync with the sheet.
+- [ ] **Between the Devil & the Deep**: bundled mapping; Risk tracks and tests.
+- [ ] **CBR+PNK**: bundled mapping; harm count follows the sheet;
   the four roll buttons open the system's own rolls.
 - [ ] **Blades in the Dark (Duskwall)**: scoundrel, crew, faction and clock cards; Stress and
   Coin edits sync; Action, Resist and Engagement buttons work.
-- [ ] **Vaesen**: conditions count up as boxes are ticked on the sheet; NPC tracks; theme fonts
-  (Acme, Libertine) load.
+- [ ] **Vaesen**: conditions count up as boxes are ticked on the sheet; NPC tracks.
 
 **Modules alongside**
 
@@ -423,7 +415,8 @@ world. Copy this list into the release's notes and tick it off.
 - [ ] Apply a mood; a second client crossfades to it, with its music and title card.
 - [ ] Switch scenes from the GM palette; players follow, with the title card.
 - [ ] Roll as a player on the stage; the compact card shows, and the full card opens.
-- [ ] Change the theme; the stage, strip, chat and palette all follow.
+- [ ] Switch Foundry's interface between light and dark, and set an accent colour; the
+  strip, chat and palette follow at once.
 - [ ] Disable the module and reload: the world looks exactly like stock Foundry.
 
 ### Known limits

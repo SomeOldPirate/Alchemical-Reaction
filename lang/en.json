@@ -47,13 +47,9 @@
         "Panel": "A translucent chat panel",
         "Off": "Off (Foundry's own chat only)"
       },
-      "Theme": {
-        "Name": "Stage theme"
-      },
-      "ThemeConfig": {
-        "Name": "Stage theme",
-        "Label": "Choose theme",
-        "Hint": "Colours and fonts for the stage, party strip, chat and GM palette. Uses the system's own theme when one is available."
+      "Accent": {
+        "Name": "Stage accent colour",
+        "Hint": "Highlights, filled boxes and active choices on the stage, party strip, chat and GM palette. Leave empty for the default gold. Everything else follows Foundry's light or dark interface (Configure Settings → User Interface), or the system's own stage theme if it provides one."
       }
     },
     "Keybindings": {
@@ -280,26 +276,6 @@
       "ShowCard": "Show the full roll card",
       "Hidden": "Only the GM can see this result",
       "SendFailed": "Could not send the message. See the console for details."
-    },
-    "Theme": {
-      "Title": "Stage theme",
-      "Intro": "The stage, party strip, chat and GM palette follow the base theme. Anything set below changes it for this world; leave it empty to keep the base theme's choice. Changes show at once.",
-      "BaseLabel": "Base theme",
-      "Base": {
-        "System": "{name} (matches the system)",
-        "SystemNone": "Matches the system (none for {system}, so the default)",
-        "Default": "Alchemical Reaction default"
-      },
-      "Accent": "Accent colour",
-      "AccentHint": "Highlights, filled boxes and the active choices.",
-      "FontDisplay": "Heading font",
-      "FontBody": "Text font",
-      "Radius": "Corner rounding (px)",
-      "FromBase": "From the base theme",
-      "PreviewName": "Bonny Read",
-      "PreviewStat": "Health",
-      "PreviewRoll": "Roll",
-      "Reset": "Clear my changes"
     }
   }
 }

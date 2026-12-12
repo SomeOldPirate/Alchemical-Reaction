@@ -1,11 +1,14 @@
 import { MODULE_ID, SETTINGS, getSetting } from "../constants.js";
-import { BUNDLED_THEMES } from "./bundled.js";
 
 /**
- * Stage themes. A theme is a set of token values (colours, fonts, corner rounding) for the
- * module's own surfaces, plus optional variants that apply while <body> has a given class
- * (for a system's own day and night modes). Themes are turned into one <style> element in the
- * module's CSS layer, targeting only the module's elements, and removed when nothing needs it.
+ * Stage theming. The module has one neutral look, which follows Foundry's own light or dark
+ * interface (in the stylesheet). On top of it:
+ *   - a system (or module) may register its own theme through the API: token values
+ *     (colours, fonts, corner rounding), plus optional variants for while <body> has a class,
+ *     for the system's own day and night modes;
+ *   - the GM may pick one accent colour.
+ * These are written into one <style> element in the module's CSS layer, targeting only the
+ * module's elements, and removed when nothing needs it.
  */
 
 /** Theme tokens, the CSS variable each sets, and how its value is checked. */
@@ -30,7 +33,7 @@ export const TOKENS = {
 };
 
 /** The module's themed elements. */
-const SURFACES = ["stage", "party-strip", "palette", "chat", "theme-preview"]
+const SURFACES = ["stage", "party-strip", "palette", "chat"]
   .map(id => `#${MODULE_ID}-${id}`).join(", ");
 
 const STYLE_ID = `${MODULE_ID}-theme`;
@@ -105,40 +108,27 @@ export function registerTheme(systemId, theme) {
   return true;
 }
 
-/** The theme for the running system, if one is registered or bundled. */
+/** The theme a system registered for itself, if any. */
 export function getSystemTheme(systemId = game.system?.id) {
-  if ( registered.has(systemId) ) return registered.get(systemId);
-  const bundled = BUNDLED_THEMES[systemId];
-  return bundled ? normalizeTheme(bundled, `Bundled theme "${systemId}"`).theme : null;
+  return registered.get(systemId) ?? null;
 }
 
-/** The GM's choices, turned into tokens on top of the base theme. */
-function overrideTokens(settings) {
-  const tokens = {};
-  if ( settings.accent ) tokens.accent = String(settings.accent);
-  const font = name => `"${String(name).replace(/["\\]/g, "")}", var(--font-body, sans-serif)`;
-  if ( settings.fontDisplay ) tokens.fontDisplay = font(settings.fontDisplay);
-  if ( settings.fontBody ) tokens.fontBody = font(settings.fontBody);
-  if ( Number.isFinite(settings.radius) ) tokens.radius = `${settings.radius}px`;
-  return cleanTokens(tokens, "Theme settings")[0];
+/** The GM's accent colour, as a token, if one is set and valid. */
+function accentTokens() {
+  const accent = getSetting(SETTINGS.ACCENT);
+  return accent ? cleanTokens({ accent: String(accent) }, "Accent colour setting")[0] : {};
 }
 
-/** The theme in use: the base (system or default) and the GM's overrides. */
+/** The theme in use: the system's own (if it registered one) and the GM's accent colour. */
 export function getTheme() {
-  const settings = readSettings();
-  const base = (settings.base === "default") ? null : getSystemTheme();
+  const system = getSystemTheme();
   return {
-    base: base ? "system" : "default",
-    label: base?.label ?? "",
-    tokens: base?.tokens ?? {},
-    variants: base?.variants ?? {},
-    overrides: overrideTokens(settings)
+    base: system ? "system" : "default",
+    label: system?.label ?? "",
+    tokens: system?.tokens ?? {},
+    variants: system?.variants ?? {},
+    overrides: accentTokens()
   };
-}
-
-function readSettings() {
-  const raw = getSetting(SETTINGS.THEME);
-  return (typeof raw?.toObject === "function") ? raw.toObject() : (raw ?? {});
 }
 
 /* -------------------------------------------- */

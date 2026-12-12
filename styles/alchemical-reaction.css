@@ -14,7 +14,7 @@
    * through the API, or the GM's own choices) overrides these and nothing else; the
    * generated rule lives in this same layer, on the surfaces' ids.
    */
-  :is(.ar-stage-view, .ar-party-strip, .ar-palette, .ar-stage-chat, .ar-theme-preview) {
+  :is(.ar-stage-view, .ar-party-strip, .ar-palette, .ar-stage-chat) {
     --ar-stage-bg: #0b0a0f;                       /* behind the art */
     --ar-surface: rgb(14 12 18 / 0.82);           /* cards */
     --ar-surface-strong: rgb(14 12 18 / 0.9);     /* toolbars and pop-up panels */
@@ -34,6 +34,27 @@
     --ar-radius: 8px;
     --ar-radius-sm: calc(var(--ar-radius) * 0.75);
     --ar-radius-xs: calc(var(--ar-radius) * 0.4);
+  }
+
+  /*
+   * Light interface. Foundry marks its interface theme-light or theme-dark (Configure
+   * Settings → User Interface); the strip, chat and palette follow it. The stage itself and
+   * its title cards stay dark, since they sit on the scene art. A theme registered by the
+   * system (an id rule in the generated style) still wins over this.
+   */
+  :where(body.theme-light, body:has(> #interface.theme-light)) :is(.ar-party-strip, .ar-palette, .ar-stage-chat) {
+    --ar-surface: rgb(246 243 236 / 0.9);
+    --ar-surface-strong: rgb(246 243 236 / 0.96);
+    --ar-surface-soft: rgb(246 243 236 / 0.82);
+    --ar-border: rgb(30 26 22 / 0.18);
+    --ar-hover: rgb(30 26 22 / 0.07);
+    --ar-text: #1e1a16;
+    --ar-muted: rgb(30 26 22 / 0.64);
+    --ar-accent: #94650f;
+    --ar-track: rgb(30 26 22 / 0.12);
+    --ar-fill: #a23b28;
+    --ar-good: #2f7d32;
+    --ar-bad: #b3261e;
   }
 
   .ar-stage-view {
@@ -1085,64 +1106,4 @@
     .ar-stage-chat.ar-mode-fade .ar-chat-entry { animation: ar-chat-fade 1ms linear var(--ar-chat-hold) forwards; }
   }
 
-  /* ------------------------------------------ */
-  /*  Theme settings preview                    */
-  /* ------------------------------------------ */
-
-  .ar-theme-config .ar-theme-config-body { display: flex; flex-direction: column; gap: 0.5rem; }
-
-  .ar-theme-preview {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 1rem;
-    background: var(--ar-stage-bg);
-    border-radius: var(--ar-radius);
-    color: var(--ar-text);
-    font-family: var(--ar-font-body);
-  }
-
-  .ar-theme-preview .ar-preview-card {
-    flex: 1;
-    display: grid;
-    gap: 0.25rem;
-    padding: 0.6rem 0.75rem;
-    background: var(--ar-surface);
-    border: 1px solid var(--ar-border);
-    border-radius: var(--ar-radius);
-  }
-
-  .ar-theme-preview .ar-preview-name { font-family: var(--ar-font-display); font-size: 1.15em; }
-  .ar-theme-preview .ar-preview-label { color: var(--ar-muted); font-size: 0.85em; }
-
-  .ar-theme-preview .ar-preview-bar {
-    height: 0.5rem;
-    background: var(--ar-track);
-    border-radius: var(--ar-radius-xs);
-    overflow: hidden;
-  }
-
-  .ar-theme-preview .ar-preview-bar span { display: block; width: 60%; height: 100%; background: var(--ar-fill); }
-  .ar-theme-preview .ar-preview-boxes { display: flex; gap: 3px; }
-
-  .ar-theme-preview .ar-preview-boxes i {
-    width: 0.7rem;
-    height: 0.7rem;
-    border: 1px solid var(--ar-border);
-    border-radius: 1px;
-  }
-
-  .ar-theme-preview .ar-preview-boxes i.ar-on { background: var(--ar-accent); border-color: var(--ar-accent); }
-
-  .ar-theme-preview .ar-preview-roll {
-    display: grid;
-    justify-items: center;
-    padding: 0.5rem 0.75rem;
-    background: var(--ar-surface);
-    border: 1px solid var(--ar-accent);
-    border-radius: var(--ar-radius-sm);
-  }
-
-  .ar-theme-preview .ar-preview-roll span { color: var(--ar-accent); font-size: 0.85em; }
-  .ar-theme-preview .ar-preview-roll b { font-family: var(--ar-font-display); font-size: 1.8rem; }
 }

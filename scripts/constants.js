@@ -21,7 +21,7 @@ export const SETTINGS = Object.freeze({
   ACTIVE_MOOD: "activeMood",
   PALETTE: "palette",
   CHAT_MODE: "chatMode",
-  THEME: "theme"
+  ACCENT: "accentColor"
 });
 
 /** Path helper for files inside the module folder. */

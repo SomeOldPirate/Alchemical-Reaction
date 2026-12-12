@@ -14,7 +14,6 @@ import { MoodEditor } from "./moods/editor.js";
 import { GMPalette } from "./palette/palette.js";
 import { StageChat } from "./chat/stage-chat.js";
 import { getTheme, holdTheme, refreshTheme, registerTheme, releaseTheme } from "./theme/themes.js";
-import { ThemeConfig, ThemeSettings } from "./theme/config.js";
 
 const L = "ALCHEMICAL_REACTION";
 
@@ -290,22 +289,14 @@ function registerSettings() {
     default: { left: null, top: null, collapsed: false }
   });
 
-  game.settings.register(MODULE_ID, SETTINGS.THEME, {
-    name: `${L}.Settings.Theme.Name`,
+  game.settings.register(MODULE_ID, SETTINGS.ACCENT, {
+    name: `${L}.Settings.Accent.Name`,
+    hint: `${L}.Settings.Accent.Hint`,
     scope: "world",
-    config: false,
-    type: ThemeSettings,
-    default: {},
+    config: true,
+    type: new foundry.data.fields.ColorField({ required: false, nullable: true, initial: null }),
+    default: null,
     onChange: () => refreshTheme()
-  });
-
-  game.settings.registerMenu(MODULE_ID, "themeConfig", {
-    name: `${L}.Settings.ThemeConfig.Name`,
-    label: `${L}.Settings.ThemeConfig.Label`,
-    hint: `${L}.Settings.ThemeConfig.Hint`,
-    icon: "fa-solid fa-palette",
-    type: ThemeConfig,
-    restricted: true
   });
 
   game.settings.registerMenu(MODULE_ID, "mappingEditor", {

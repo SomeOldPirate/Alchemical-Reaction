@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.10.0 — Simpler theming
+
+- **One neutral look for every system**, instead of a theme per system. The party strip, chat
+  and GM palette follow Foundry's own light or dark interface (*Configure Settings → User
+  Interface*); the stage and title cards stay dark over the scene art.
+- **One setting: *Stage accent colour*** (world, GM), in the ordinary module settings with a
+  colour picker. It replaces the *Choose theme* window, with its base theme, font and corner
+  options and preview, which is gone.
+- **Removed the bundled themes** for GUMSHOE, Between the Devil & the Deep, CBR+PNK, Blades in
+  the Dark and Vaesen. Matching each system's look meant keeping colours and fonts in step
+  with every system's own updates. The bundled **mappings** are unchanged.
+- **Kept `api.registerTheme`**: a system or module can still supply its own stage look, and
+  it wins over the light or dark look; the GM's accent colour wins over everything.
+- The old *Stage theme* world setting is no longer read. Nothing needs doing; any choices saved
+  in it are simply ignored.
+
 ## 0.9.2 — Stage view renders
 
 - **Fixed: stage view never rendered.** Foundry requires each template part to render
