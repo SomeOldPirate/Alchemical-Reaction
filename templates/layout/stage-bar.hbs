@@ -1,0 +1,27 @@
+<div class="ar-stage-bar-inner">
+  {{#if isGM}}
+  <nav class="ar-mode-switch" aria-label="{{localize "ALCHEMICAL_REACTION.StageBar.Mode"}}">
+    <button type="button" class="ar-mode ar-active" aria-pressed="true">{{localize "ALCHEMICAL_REACTION.StageBar.Story"}}</button>
+    <button type="button" class="ar-mode" data-action="tactical"
+            data-tooltip="{{localize "ALCHEMICAL_REACTION.StageBar.TacticalHint"}}">{{localize "ALCHEMICAL_REACTION.StageBar.Tactical"}}</button>
+    <button type="button" class="ar-mode-icon" data-action="toggleBare" aria-pressed="{{bare}}"
+            data-tooltip="{{#if bare}}{{localize "ALCHEMICAL_REACTION.StageBar.ShowAll"}}{{else}}{{localize "ALCHEMICAL_REACTION.StageBar.HideAll"}}{{/if}}">
+      <i class="fa-solid {{#if bare}}fa-eye{{else}}fa-eye-slash{{/if}}" inert></i>
+    </button>
+  </nav>
+  {{/if}}
+  <nav class="ar-dice-bar" aria-label="{{localize "ALCHEMICAL_REACTION.StageBar.Dice"}}">
+    {{#each dice}}
+    <button type="button" data-action="rollDie" data-faces="{{faces}}"
+            data-tooltip="{{localize "ALCHEMICAL_REACTION.StageBar.Roll" die=label}}" aria-label="{{localize "ALCHEMICAL_REACTION.StageBar.Roll" die=label}}">
+      <span>{{label}}</span>
+    </button>
+    {{/each}}
+    {{#unless isGM}}
+    <button type="button" class="ar-mode-icon" data-action="toggleBare" aria-pressed="{{bare}}"
+            data-tooltip="{{#if bare}}{{localize "ALCHEMICAL_REACTION.StageBar.ShowAll"}}{{else}}{{localize "ALCHEMICAL_REACTION.StageBar.HideAll"}}{{/if}}">
+      <i class="fa-solid {{#if bare}}fa-eye{{else}}fa-eye-slash{{/if}}" inert></i>
+    </button>
+    {{/unless}}
+  </nav>
+</div>

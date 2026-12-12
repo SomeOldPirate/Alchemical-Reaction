@@ -14,7 +14,8 @@
    * through the API, or the GM's own choices) overrides these and nothing else; the
    * generated rule lives in this same layer, on the surfaces' ids.
    */
-  :is(.ar-stage-view, .ar-party-strip, .ar-palette, .ar-stage-chat) {
+  :is(.ar-stage-view, .ar-party-strip, .ar-palette, .ar-stage-chat, .ar-stage-bar),
+  body.ar-stage :is(#sidebar, .ar-card-window) {
     --ar-stage-bg: #0b0a0f;                       /* behind the art */
     --ar-surface: rgb(14 12 18 / 0.82);           /* cards */
     --ar-surface-strong: rgb(14 12 18 / 0.9);     /* toolbars and pop-up panels */
@@ -42,7 +43,8 @@
    * its title cards stay dark, since they sit on the scene art. A theme registered by the
    * system (an id rule in the generated style) still wins over this.
    */
-  :where(body.theme-light, body:has(> #interface.theme-light)) :is(.ar-party-strip, .ar-palette, .ar-stage-chat) {
+  :where(body.theme-light, body:has(> #interface.theme-light)) :is(.ar-party-strip, .ar-palette, .ar-stage-chat, .ar-stage-bar),
+  :where(body.ar-stage.theme-light, body.ar-stage:has(> #interface.theme-light)) :is(#sidebar, .ar-card-window) {
     --ar-surface: rgb(246 243 236 / 0.9);
     --ar-surface-strong: rgb(246 243 236 / 0.96);
     --ar-surface-soft: rgb(246 243 236 / 0.82);
@@ -1112,4 +1114,156 @@
     .ar-stage-chat.ar-mode-fade .ar-chat-entry { animation: ar-chat-fade 1ms linear var(--ar-chat-hold) forwards; }
   }
 
+  /* ------------------------------------------ */
+  /*  Prototype: Alchemy-style layout           */
+  /*  Story/Tactical switch, dice bar, card     */
+  /*  windows, docked sidebar, hide-all         */
+  /* ------------------------------------------ */
+
+  .ar-stage-bar {
+    color: var(--ar-text);
+    font-family: var(--ar-font-body);
+  }
+
+  .ar-stage-bar :is(.ar-mode-switch, .ar-dice-bar) {
+    position: fixed;
+    z-index: var(--z-index-app, 30);
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--ar-surface-strong);
+    border: 1px solid var(--ar-border);
+    box-shadow: 0 6px 24px rgb(0 0 0 / 0.45);
+    transition: opacity 0.3s ease;
+  }
+
+  .ar-stage-bar .ar-mode-switch {
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .ar-stage-bar .ar-dice-bar {
+    left: 1rem;
+    bottom: 1rem;
+  }
+
+  .ar-stage-bar button {
+    width: auto;
+    height: 2rem;
+    min-height: 0;
+    margin: 0;
+    padding: 0 0.9rem;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ar-muted);
+    font-size: var(--font-size-11, 11px);
+    font-weight: bold;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    box-shadow: none;
+  }
+
+  .ar-stage-bar button:hover { color: var(--ar-text); background: var(--ar-hover); }
+  .ar-stage-bar .ar-mode.ar-active { color: var(--ar-text); background: var(--ar-hover); cursor: default; }
+  .ar-stage-bar .ar-mode-icon { width: 2rem; padding: 0; }
+
+  .ar-stage-bar .ar-dice-bar button {
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: var(--font-size-13, 13px);
+  }
+
+  .ar-stage-bar .ar-dice-bar button:hover { color: var(--ar-accent); }
+
+  /* Room for the dice bar under the stage chat. */
+  body.ar-stage .ar-stage-chat { bottom: 4.75rem; }
+
+  /* Hide everything but the art (the eye button). */
+  :is(.ar-party-strip, .ar-stage-chat, .ar-palette) { transition: opacity 0.3s ease; }
+
+  body.ar-stage.ar-stage-bare :is(.ar-party-strip, .ar-stage-chat, .ar-palette, #sidebar, #chat-notifications),
+  body.ar-stage.ar-stage-bare .ar-dice-bar:not(:has(.ar-mode-icon)),
+  body.ar-stage.ar-stage-bare .ar-dice-bar > [data-action="rollDie"] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  body.ar-stage.ar-stage-bare .ar-dice-bar > [data-action="rollDie"] { display: none; }
+
+  /* Card windows: a sheet in the middle, its buttons in a column beside it. */
+  body.ar-stage .ar-card-window {
+    overflow: visible;
+    border: 1px solid var(--ar-border);
+    border-radius: 14px;
+    box-shadow: 0 24px 80px rgb(0 0 0 / 0.65);
+  }
+
+  body.ar-stage .ar-card-window > .window-content { border-radius: 14px; }
+
+  body.ar-stage .ar-card-window > .window-header {
+    position: absolute;
+    top: 0;
+    left: calc(100% + 10px);
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: auto;
+    height: auto;
+    padding: 5px;
+    border: 1px solid var(--ar-border);
+    border-radius: 999px;
+    background: var(--ar-surface-strong);
+    color: var(--ar-text);
+    overflow: visible;
+    box-shadow: 0 6px 24px rgb(0 0 0 / 0.45);
+  }
+
+  body.ar-stage .ar-card-window > .window-header > :is(.window-icon, .window-title) { display: none; }
+
+  body.ar-stage .ar-card-window > .window-header .header-control {
+    width: 2rem;
+    height: 2rem;
+    margin: 0;
+    border-radius: 50%;
+    color: var(--ar-muted);
+  }
+
+  body.ar-stage .ar-card-window > .window-header .header-control:hover {
+    color: var(--ar-text);
+    background: var(--ar-hover);
+  }
+
+  body.ar-stage .ar-card-window > .window-header [data-action="close"] { order: -1; }
+  body.ar-stage .ar-card-window > .window-resize-handle { display: none; }
+
+  /* Foundry's sidebar as a docked panel: a pill of tab icons and a rounded panel. */
+  body.ar-stage #sidebar {
+    padding: 12px 12px 12px 0;
+    gap: 8px;
+    transition: opacity 0.3s ease;
+  }
+
+  body.ar-stage #sidebar-tabs {
+    align-self: flex-start;
+    height: auto;
+    padding: 6px 4px;
+    border: 1px solid var(--ar-border);
+    border-radius: 999px;
+    background: var(--ar-surface-strong);
+    box-shadow: 0 6px 24px rgb(0 0 0 / 0.45);
+  }
+
+  body.ar-stage #sidebar-content {
+    border: 1px solid var(--ar-border);
+    border-radius: 14px;
+    background: var(--ar-surface-strong);
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.5);
+  }
 }

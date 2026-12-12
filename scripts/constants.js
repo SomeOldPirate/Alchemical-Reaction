@@ -5,7 +5,8 @@ export const MODULE_ID = "alchemical-reaction";
 export const BODY_CLASSES = Object.freeze({
   STAGE: "ar-stage",
   HIDE_SIDEBAR: "ar-stage-hide-sidebar",
-  CHAT: "ar-stage-chat-on"
+  CHAT: "ar-stage-chat-on",
+  BARE: "ar-stage-bare"
 });
 
 /** Setting keys. */

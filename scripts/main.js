@@ -13,6 +13,8 @@ import { MoodManager } from "./moods/manager.js";
 import { MoodEditor } from "./moods/editor.js";
 import { GMPalette } from "./palette/palette.js";
 import { StageChat } from "./chat/stage-chat.js";
+import { StageBar } from "./layout/stage-bar.js";
+import { onCloseApplication, onRenderApplication, releaseCards } from "./layout/card-windows.js";
 import { getTheme, holdTheme, refreshTheme, registerTheme, releaseTheme } from "./theme/themes.js";
 
 const L = "ALCHEMICAL_REACTION";
@@ -28,6 +30,9 @@ let stageChat = null;
 
 /** The GM palette, while a GM is on the stage. */
 let palette = null;
+
+/** The stage bar (mode switch and dice), while the stage is showing. */
+let stageBar = null;
 
 /** The scene the canvas showed last, to tell a scene change from a redraw. */
 let previousSceneId = null;
@@ -118,8 +123,9 @@ async function applyStageState({ titleCard = false, moodChanged = false } = {}) 
   else releaseTheme("stage");
 
   if ( !show ) {
-    const closing = [palette, stageChat, partyStrip, stageView];
-    palette = stageChat = partyStrip = stageView = null;
+    const closing = [stageBar, palette, stageChat, partyStrip, stageView];
+    stageBar = palette = stageChat = partyStrip = stageView = null;
+    releaseCards();
     await Promise.all(closing.map(app => app?.close({ animate: false })));
     return;
   }
@@ -141,6 +147,8 @@ async function applyStageState({ titleCard = false, moodChanged = false } = {}) 
     if ( !palette.rendered ) await palette.render({ force: true });
     else palette.refresh("scenes");
   }
+  stageBar ??= new StageBar({ onTactical: () => toggleStage(false) });
+  if ( !stageBar.rendered ) await stageBar.render({ force: true });
   await stageView?.showScene(scene, { titleCard, moodChanged });
 }
 
@@ -415,6 +423,8 @@ Hooks.on("updateLevel", level => {
 });
 
 Hooks.on("renderSceneConfig", onRenderSceneConfig);
+Hooks.on("renderApplicationV2", onRenderApplication);
+Hooks.on("closeApplicationV2", onCloseApplication);
 
 // A one-click way into the moods for the GM, beside the token tools.
 Hooks.on("getSceneControlButtons", controls => {

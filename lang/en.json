@@ -276,6 +276,16 @@
       "ShowCard": "Show the full roll card",
       "Hidden": "Only the GM can see this result",
       "SendFailed": "Could not send the message. See the console for details."
+    },
+    "StageBar": {
+      "Mode": "Stage or map",
+      "Story": "Story",
+      "Tactical": "Tactical",
+      "TacticalHint": "Leave the stage for the map (Shift + S comes back)",
+      "HideAll": "Hide everything but the scene",
+      "ShowAll": "Show the stage controls again",
+      "Dice": "Dice",
+      "Roll": "Roll a {die}"
     }
   }
 }

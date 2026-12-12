@@ -144,3 +144,22 @@ Anything that depends on Foundry's DOM or internals should be checked in the liv
 - **Local install** for testing: copy the repo folder into `Data/modules/alchemical-reaction`,
   or install from a zip built with
   `git archive --format=zip --prefix=alchemical-reaction/ -o alchemical-reaction.zip HEAD`.
+
+## Prototype: Alchemy-style layout (branch `prototype/alchemy-layout`, 12 Dec 2026)
+
+Mark's goal: Foundry should look and feel like Alchemy VTT in play, keeping Foundry's automation.
+Reference screenshots of Alchemy are in `~/Work/alchemy-reference/` (not in the repo).
+The idea: stage mode lays out and restyles Foundry's own pieces instead of adding more
+widgets on top. First cut, all scoped to `body.ar-stage`:
+
+- `scripts/layout/card-windows.js`: actor, item and journal sheets open as one card in the
+  middle (scene visible either side), header buttons in a pill beside it; opening another
+  closes the first. Still the system's own sheet.
+- `scripts/layout/stage-bar.js` + `templates/layout/stage-bar.hbs`: Story / Tactical switch at
+  top centre (GM; Tactical = stage off), an eye that hides everything but the art, and a
+  d4–d20 dice bar bottom-left under the stage chat.
+- CSS: Foundry's sidebar restyled as a pill of tab icons and a rounded docked panel.
+
+Not yet: scenes carrying music/ambience/combat music (Moods still separate), Foundry's own
+chat in place of the stage chat, Tactical as the same scene's map, a centred handout view,
+the depth (parallax) overlay.
