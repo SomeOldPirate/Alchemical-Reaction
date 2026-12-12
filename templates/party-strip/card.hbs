@@ -1,9 +1,15 @@
 <article class="ar-card {{#if card.owner}}ar-owned{{/if}}" data-actor-id="{{card.id}}"
          {{#if card.draggable}}draggable="true"{{/if}}>
+  {{#if card.canView}}
   <button type="button" class="ar-card-portrait" data-action="openSheet"
           data-tooltip="{{card.name}}" aria-label="{{localize "ALCHEMICAL_REACTION.PartyStrip.OpenSheetOf" name=card.name}}">
     <img src="{{card.portrait}}" alt="" draggable="false">
   </button>
+  {{else}}
+  <div class="ar-card-portrait ar-no-sheet" data-tooltip="{{card.name}}">
+    <img src="{{card.portrait}}" alt="{{card.name}}" draggable="false">
+  </div>
+  {{/if}}
 
   <div class="ar-card-body">
     <header class="ar-card-name">{{card.name}}</header>

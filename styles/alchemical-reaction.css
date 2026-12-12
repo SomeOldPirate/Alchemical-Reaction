@@ -336,8 +336,10 @@
     cursor: pointer;
   }
 
-  .ar-party-strip .ar-card-portrait:hover,
-  .ar-party-strip .ar-card-portrait:focus-visible {
+  .ar-party-strip .ar-card-portrait.ar-no-sheet { cursor: default; }
+
+  .ar-party-strip .ar-card-portrait[data-action]:hover,
+  .ar-party-strip .ar-card-portrait[data-action]:focus-visible {
     border-color: var(--ar-accent);
     box-shadow: none;
   }

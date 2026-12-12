@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Images shown to players open as cards on the stage**, as large as fits between the top of
+  the screen and the party strip, at the picture's own shape. Like sheets, one card at a time.
+- **Party strip:** a character's portrait only opens their sheet for players allowed to see it.
+  For anyone else it is just a picture, instead of a button that only showed a permission
+  warning. It updates as soon as the GM changes who can see the character.
+
 ## 0.11.0 — Alchemy-style stage
 
 Stage mode now lays out and restyles Foundry's own pieces, closer to how Alchemy VTT feels in

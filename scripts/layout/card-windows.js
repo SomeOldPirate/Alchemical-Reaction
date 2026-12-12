@@ -5,6 +5,8 @@ import { BODY_CLASSES, MODULE_ID } from "../constants.js";
  * middle of the screen, with the scene still showing on either side and its header buttons
  * in a column beside it. Only one card is open at a time; opening another closes the first.
  *
+ * Images shown to players (Foundry's image popout) become cards too, sized to the picture.
+ *
  * It is still the system's own sheet: this only places it and adds a class for the CSS.
  * With the stage off nothing here runs, and turning the stage off takes the class away.
  */
@@ -37,24 +39,53 @@ let current = null;
 
 const onStage = () => document.body.classList.contains(BODY_CLASSES.STAGE);
 
+const isImage = app => app instanceof foundry.applications.apps.ImagePopout;
+
 function isCardApp(app) {
-  const name = app.document?.documentName;
-  return CARD_DOCUMENTS.has(name) && (app.options?.window?.frame !== false);
+  if ( app.options?.window?.frame === false ) return false;
+  return isImage(app) || CARD_DOCUMENTS.has(app.document?.documentName);
 }
 
-/** Where a card sits: centred, below the mode switch, down to the party strip. */
-function cardRect(app) {
-  const width = cardWidth(app);
+/** The room a card has: below the mode switch, down to the party strip. */
+function cardArea() {
   const modeSwitch = document.querySelector(`#${MODULE_ID}-stage-bar .ar-mode-switch`);
   const top = modeSwitch ? Math.round(modeSwitch.getBoundingClientRect().bottom + (EDGE / 2)) : EDGE;
   const strip = document.getElementById(`${MODULE_ID}-party-strip`);
   const stripTop = strip?.getBoundingClientRect().top;
   const bottom = (stripTop && (stripTop > window.innerHeight * 0.5)) ? stripTop - EDGE : window.innerHeight - EDGE;
+  return { top, height: Math.round(bottom - top), width: window.innerWidth - (2 * (EDGE + BESIDE)) };
+}
+
+/** Where a sheet card sits: centred, as tall as the room allows. */
+function cardRect(app) {
+  const width = cardWidth(app);
+  const { top, height } = cardArea();
+  return { left: Math.round((window.innerWidth - width) / 2), top, width, height };
+}
+
+/** Padding round a picture inside its card (core's figure padding, both sides). */
+const FIGURE_PADDING = 32;
+
+/** Where an image card sits: the picture as large as fits, at its own shape, centred in the room. */
+function imageRect(app, element) {
+  const area = cardArea();
+  const media = element.querySelector("figure img, figure video");
+  // Core sized the window to the picture before rendering; the element knows once it has loaded.
+  const naturalW = media?.naturalWidth || media?.videoWidth || Number(app.options.position?.width) || 0;
+  const naturalH = media?.naturalHeight || media?.videoHeight || Number(app.options.position?.height) || 0;
+  const ratio = (naturalW > 0) && (naturalH > 0) ? naturalW / naturalH : 1;
+  const caption = element.querySelector("figcaption")?.offsetHeight ?? 0;
+  const roomW = area.width - FIGURE_PADDING;
+  const roomH = area.height - FIGURE_PADDING - caption;
+  let w = Math.min(roomW, roomH * ratio, Math.max(naturalW, 480));
+  const h = w / ratio;
+  w = Math.round(w + FIGURE_PADDING);
+  const height = Math.round(h + FIGURE_PADDING + caption);
   return {
-    left: Math.round((window.innerWidth - width) / 2),
-    top,
-    width,
-    height: Math.round(bottom - top)
+    left: Math.round((window.innerWidth - w) / 2),
+    top: Math.round(area.top + ((area.height - height) / 2)),
+    width: w,
+    height
   };
 }
 
@@ -62,7 +93,17 @@ function cardRect(app) {
 export function onRenderApplication(app, element, context, options) {
   if ( !onStage() || !isCardApp(app) || !options.isFirstRender ) return;
   element.classList.add(CARD_CLASS);
-  app.setPosition(cardRect(app));
+  if ( isImage(app) ) {
+    app.setPosition(imageRect(app, element));
+    // Fit again once the picture has loaded and its real shape is known.
+    const media = element.querySelector("figure img, figure video");
+    const loaded = media && (media.complete || (media.readyState >= 1));
+    if ( media && !loaded ) {
+      const refit = () => { if ( app.rendered && element.classList.contains(CARD_CLASS) ) app.setPosition(imageRect(app, element)); };
+      media.addEventListener(media.tagName === "VIDEO" ? "loadedmetadata" : "load", refit, { once: true });
+    }
+  }
+  else app.setPosition(cardRect(app));
   if ( current && (current !== app) && current.rendered ) current.close();
   current = app;
 }

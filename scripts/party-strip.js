@@ -246,7 +246,9 @@ export class PartyStrip extends HandlebarsApplicationMixin(ApplicationV2) {
       hasMore: stats.length > PRIMARY_STATS,
       actions: actor.isOwner ? data.actions.map(a => ({ ...a, label: game.i18n.localize(a.label) })) : [],
       draggable: game.user.isGM,
-      owner: actor.isOwner
+      owner: actor.isOwner,
+      // Only offer the sheet to someone who may open it (Limited or better), as core does.
+      canView: actor.testUserPermission(game.user, "LIMITED")
     };
     this.#cards.set(actor.id, card);
     return card;
