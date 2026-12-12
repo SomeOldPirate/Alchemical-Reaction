@@ -955,6 +955,7 @@
     --ar-chat-muted: var(--ar-muted);
     --ar-chat-accent: var(--ar-accent);
     --ar-chat-hold: 12s;
+    --ar-chat-dim: 0.4;
     --ar-chat-width: 22rem;
 
     position: fixed;
@@ -1006,8 +1007,14 @@
   .ar-stage-chat.ar-mode-panel { height: 55vh; }
   .ar-stage-chat.ar-mode-panel .ar-chat-log { flex: 1; }
 
-  /* Fading: each message holds, then fades; hovering the list pauses it, an open card stays */
-  .ar-stage-chat.ar-mode-fade .ar-chat-log { overflow: hidden; justify-content: flex-end; }
+  /* Fading: cards sit on the stage and dim after a while; history scrolls; the pointer brings it all back */
+  .ar-stage-chat.ar-mode-fade .ar-chat-log {
+    scrollbar-color: transparent transparent;
+    pointer-events: auto;
+  }
+
+  .ar-stage-chat.ar-mode-fade .ar-chat-log > :first-child { margin-top: auto; }
+  .ar-stage-chat.ar-mode-fade .ar-chat-log:hover { scrollbar-color: var(--ar-chat-border) transparent; }
 
   .ar-stage-chat.ar-mode-fade .ar-chat-entry {
     animation:
@@ -1015,8 +1022,9 @@
       ar-chat-fade 800ms ease-in var(--ar-chat-hold) forwards;
   }
 
-  .ar-stage-chat.ar-mode-fade .ar-chat-log:hover .ar-chat-entry { animation-play-state: paused; }
-  .ar-stage-chat.ar-mode-fade .ar-chat-entry.ar-expanded { animation: none; }
+  .ar-stage-chat.ar-mode-fade .ar-chat-entry.ar-settled { animation: none; opacity: var(--ar-chat-dim); }
+  .ar-stage-chat.ar-mode-fade .ar-chat-log:hover .ar-chat-entry,
+  .ar-stage-chat.ar-mode-fade .ar-chat-log:focus-within .ar-chat-entry { animation: none; opacity: 1; }
 
   @keyframes ar-chat-in {
     from { opacity: 0; transform: translateY(0.5rem); }
@@ -1024,7 +1032,7 @@
   }
 
   @keyframes ar-chat-fade {
-    to { opacity: 0; }
+    to { opacity: var(--ar-chat-dim); }
   }
 
   /* Core's message markup, restyled for the stage */
@@ -1043,51 +1051,7 @@
   .ar-stage-chat .chat-message .message-metadata,
   .ar-stage-chat .chat-message .whisper-to { color: var(--ar-chat-muted); }
   .ar-stage-chat .chat-message a:not(.content-link) { color: var(--ar-chat-accent); }
-  .ar-stage-chat .ar-whisper .chat-message,
-  .ar-stage-chat .ar-whisper .ar-roll-card { border-style: dashed; }
-
-  /* Compact roll card: the total first */
-  .ar-stage-chat .ar-roll-card {
-    width: 100%;
-    height: auto;
-    min-height: 0;
-    margin: 0;
-    padding: 0.4rem 0.6rem;
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    text-align: left;
-    color: var(--ar-chat-fg);
-    background: var(--ar-chat-card);
-    border: 1px solid var(--ar-chat-border);
-    border-radius: var(--ar-radius-sm);
-    box-shadow: 0 2px 10px rgb(0 0 0 / 0.35);
-    cursor: pointer;
-    line-height: 1.2;
-  }
-
-  .ar-stage-chat .ar-roll-card:hover,
-  .ar-stage-chat .ar-roll-card:focus-visible { border-color: var(--ar-chat-accent); }
-
-  .ar-stage-chat .ar-roll-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-  .ar-stage-chat .ar-roll-speaker { font-weight: bold; color: var(--ar-chat-accent); }
-  .ar-stage-chat .ar-roll-flavor { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ar-stage-chat .ar-roll-formula { font-size: var(--font-size-11, 11px); color: var(--ar-chat-muted); }
-
-  .ar-stage-chat .ar-roll-total {
-    min-width: 2.6rem;
-    font-family: var(--ar-font-display);
-    font-size: 2rem;
-    font-weight: bold;
-    text-align: center;
-  }
-
-  .ar-stage-chat .ar-roll-other { font-size: 1.1rem; color: var(--ar-chat-muted); }
-  .ar-stage-chat .ar-natural-max .ar-roll-total { color: var(--ar-good); }
-  .ar-stage-chat .ar-natural-min .ar-roll-total { color: var(--ar-bad); }
-  .ar-stage-chat .ar-roll-card[aria-expanded="true"] { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-  .ar-stage-chat .ar-chat-full .chat-message { border-top: none; border-top-left-radius: 0; border-top-right-radius: 0; }
-  .ar-stage-chat .ar-chat-entry:not(.ar-expanded) .ar-chat-full { display: none; }
+  .ar-stage-chat .ar-whisper .chat-message { border-style: dashed; }
 
   /* Message box for players without the sidebar */
   .ar-stage-chat .ar-chat-form { pointer-events: auto; margin: 0; }
@@ -1111,7 +1075,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .ar-stage-chat .ar-chat-entry { animation-duration: 1ms; }
-    .ar-stage-chat.ar-mode-fade .ar-chat-entry { animation: ar-chat-fade 1ms linear var(--ar-chat-hold) forwards; }
+    .ar-stage-chat.ar-mode-fade .ar-chat-entry:not(.ar-settled) { animation: ar-chat-fade 1ms linear var(--ar-chat-hold) forwards; }
   }
 
   /* ------------------------------------------ */

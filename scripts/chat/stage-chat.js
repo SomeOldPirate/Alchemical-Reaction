@@ -1,27 +1,27 @@
 import { MODULE_ID, SETTINGS, getSetting, modulePath } from "../constants.js";
-import { summarizeRoll } from "./roll-summary.js";
 import { insertLayer } from "../layers.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const L = "ALCHEMICAL_REACTION.Chat";
 
-/** Messages kept on screen. */
-const LIMITS = { panel: 50, fade: 6 };
+/** Messages kept on screen; older ones scroll off the top. */
+const LIMIT = 50;
 
-/** Messages loaded from the log when the panel opens (fading mode starts empty). */
+/** Messages loaded from the log when the stage chat opens. */
 const BACKLOG = 20;
 
 /** Longest wait for Dice So Nice to finish showing a roll before the result appears. */
 const DICE_WAIT_MS = 6000;
 
 /**
- * Chat on the stage, restyled rather than replaced. Messages are drawn by core
- * (ChatMessage#renderHTML, so every module's renderChatMessageHTML additions are there);
- * rolls show as a compact card with the total first and the full card one click away.
- * The real chat log is untouched and stays the place for everything when stage view is off.
+ * Chat on the stage, restyled rather than replaced. Every message, rolls included, is the
+ * system's own card as core draws it (ChatMessage#renderHTML, so every module's
+ * renderChatMessageHTML additions are there). The real chat log is untouched and stays the
+ * place for everything when stage view is off.
  *
- * Two modes, chosen per user: a translucent panel with recent history, or messages that
- * appear over the stage and fade away.
+ * It keeps its history, newest at the bottom, scrolling. Two looks, chosen per user: a
+ * translucent panel, or cards straight on the stage that dim after a while and come back
+ * to full strength while the pointer is over them.
  */
 export class StageChat extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
@@ -67,18 +67,10 @@ export class StageChat extends HandlebarsApplicationMixin(ApplicationV2) {
     await super._onFirstRender(context, options);
     const el = this.element;
     el.classList.add(`ar-mode-${this.mode}`);
-    el.addEventListener("click", this.#onClick.bind(this));
     el.addEventListener("keydown", this.#onKeyDown.bind(this));
-    el.addEventListener("animationend", event => {
-      if ( event.animationName !== "ar-chat-fade" ) return;
-      const entry = event.target.closest(".ar-chat-entry");
-      if ( entry && (event.target === entry) ) this.#removeEntry(entry.dataset.messageId);
-    });
-    if ( this.mode === "panel" ) {
-      const recent = game.messages.contents.filter(m => m.visible).slice(-BACKLOG);
-      for ( const message of recent ) await this.addMessage(message, { isNew: false });
-      this.#scrollToEnd();
-    }
+    const recent = game.messages.contents.filter(m => m.visible).slice(-BACKLOG);
+    for ( const message of recent ) await this.addMessage(message, { isNew: false, settled: true });
+    this.#scrollToEnd();
   }
 
   /* -------------------------------------------- */
@@ -89,18 +81,24 @@ export class StageChat extends HandlebarsApplicationMixin(ApplicationV2) {
    * Show a message (or redraw it in place, if it is already shown).
    * @param {ChatMessage} message
    * @param {object} [options]
-   * @param {boolean} [options.isNew=true]  A message just posted: wait for dice animations.
+   * @param {boolean} [options.isNew=true]     A message just posted: wait for dice animations.
+   * @param {boolean} [options.settled=false]  Old history: show it already dimmed.
    */
-  async addMessage(message, { isNew = true } = {}) {
+  async addMessage(message, { isNew = true, settled = false } = {}) {
     if ( !this.rendered || !message?.visible ) return;
     const draw = (this.#drawn.get(message.id) ?? 0) + 1;
     this.#drawn.set(message.id, draw);
     if ( isNew ) await waitForDice(message);
     const entry = await this.#buildEntry(message);
+    if ( settled ) entry.classList.add("ar-settled");
     if ( !this.rendered || (this.#drawn.get(message.id) !== draw) ) return;
 
     const existing = this.#entries.get(message.id);
-    if ( existing?.isConnected ) existing.replaceWith(entry);
+    if ( existing?.isConnected ) {
+      // A redraw keeps the entry's place in time: no new entrance, no fresh hold.
+      entry.classList.toggle("ar-settled", existing.classList.contains("ar-settled") || !isNew);
+      existing.replaceWith(entry);
+    }
     else {
       const atEnd = this.#isAtEnd();
       this.element.querySelector(".ar-chat-log").append(entry);
@@ -126,12 +124,8 @@ export class StageChat extends HandlebarsApplicationMixin(ApplicationV2) {
     entry.className = "ar-chat-entry";
     entry.dataset.messageId = message.id;
     if ( message.whisper?.length ) entry.classList.add("ar-whisper");
-    const roll = message.isRoll ? summarizeRoll(message) : null;
-    if ( roll ) {
-      entry.classList.add("ar-roll");
-      entry.append(rollCard(roll));
-    }
-    else entry.append(await renderCore(message));
+    if ( message.isRoll ) entry.classList.add("ar-roll");
+    entry.append(await renderCore(message));
     return entry;
   }
 
@@ -144,8 +138,7 @@ export class StageChat extends HandlebarsApplicationMixin(ApplicationV2) {
   /** Keep only the newest entries. */
   #trim() {
     const log = this.element.querySelector(".ar-chat-log");
-    const limit = LIMITS[this.mode];
-    while ( log.children.length > limit ) this.#removeEntry(log.firstElementChild.dataset.messageId);
+    while ( log.children.length > LIMIT ) this.#removeEntry(log.firstElementChild.dataset.messageId);
   }
 
   #isAtEnd() {
@@ -161,27 +154,6 @@ export class StageChat extends HandlebarsApplicationMixin(ApplicationV2) {
   /* -------------------------------------------- */
   /*  Interaction                                 */
   /* -------------------------------------------- */
-
-  /** Click a compact roll card to show the full core card under it; click again to hide it. */
-  async #onClick(event) {
-    const toggle = event.target.closest("[data-ar-toggle]");
-    if ( !toggle ) return;
-    event.preventDefault();
-    const entry = toggle.closest(".ar-chat-entry");
-    const message = game.messages.get(entry?.dataset.messageId);
-    if ( !message ) return;
-    const open = !entry.classList.contains("ar-expanded");
-    let full = entry.querySelector(".ar-chat-full");
-    if ( open && !full ) {
-      full = document.createElement("div");
-      full.className = "ar-chat-full";
-      full.append(await renderCore(message));
-      entry.append(full);
-    }
-    entry.classList.toggle("ar-expanded", open);
-    toggle.setAttribute("aria-expanded", String(open));
-    if ( open && this.#isAtEnd() ) this.#scrollToEnd();
-  }
 
   /** Enter sends through core's own chat processing (so /r, /w and the rest work); Shift + Enter is a new line. */
   async #onKeyDown(event) {
@@ -215,49 +187,6 @@ async function renderCore(message) {
     p.textContent = message.alias ?? "";
     return p;
   }
-}
-
-/** The compact roll card. */
-function rollCard(roll) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "ar-roll-card";
-  button.dataset.arToggle = "";
-  button.setAttribute("aria-expanded", "false");
-  button.dataset.tooltip = game.i18n.localize(`${L}.ShowCard`);
-  if ( roll.natural ) button.classList.add(`ar-natural-${roll.natural}`);
-
-  const text = document.createElement("span");
-  text.className = "ar-roll-text";
-  const who = document.createElement("span");
-  who.className = "ar-roll-speaker";
-  who.textContent = roll.speaker;
-  text.append(who);
-  if ( roll.flavor ) {
-    const flavor = document.createElement("span");
-    flavor.className = "ar-roll-flavor";
-    flavor.textContent = roll.flavor;
-    text.append(flavor);
-  }
-  if ( roll.formula ) {
-    const formula = document.createElement("span");
-    formula.className = "ar-roll-formula";
-    formula.textContent = roll.formula;
-    text.append(formula);
-  }
-
-  const total = document.createElement("span");
-  total.className = "ar-roll-total";
-  total.textContent = roll.total;
-  if ( roll.hidden ) total.dataset.tooltip = game.i18n.localize(`${L}.Hidden`);
-  button.append(text, total);
-  for ( const other of roll.others ) {
-    const extra = document.createElement("span");
-    extra.className = "ar-roll-other";
-    extra.textContent = other;
-    button.append(extra);
-  }
-  return button;
 }
 
 /**

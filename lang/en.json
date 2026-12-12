@@ -43,7 +43,7 @@
       "ChatMode": {
         "Name": "Chat on the stage",
         "Hint": "How chat appears for you in stage view. The normal chat log is unchanged either way.",
-        "Fade": "Messages over the stage that fade away",
+        "Fade": "Cards over the stage that dim after a while (point at them to read back)",
         "Panel": "A translucent chat panel",
         "Off": "Off (Foundry's own chat only)"
       },
@@ -273,8 +273,6 @@
     "Chat": {
       "Log": "Chat",
       "Placeholder": "Say something… (Enter sends, /r rolls)",
-      "ShowCard": "Show the full roll card",
-      "Hidden": "Only the GM can see this result",
       "SendFailed": "Could not send the message. See the console for details."
     },
     "StageBar": {
