@@ -140,12 +140,12 @@ Anything that depends on Foundry's DOM or internals should be checked in the liv
   sets the version in `module.json`, and creates the GitHub release with the CHANGELOG section as
   notes. The `manifest` URL points at the latest release's `module.json`.
 - The cloud sessions so far couldn't push tags or create releases, so Mark has published them
-  himself. No release exists yet for 0.9.x or 0.10.0.
+  himself. 0.8.x to 0.10.1 were never released; 0.11.0 was released from a local session.
 - **Local install** for testing: copy the repo folder into `Data/modules/alchemical-reaction`,
   or install from a zip built with
   `git archive --format=zip --prefix=alchemical-reaction/ -o alchemical-reaction.zip HEAD`.
 
-## Prototype: Alchemy-style layout (branch `prototype/alchemy-layout`, 12 Dec 2026)
+## Alchemy-style layout (released in 0.11.0, 12 Dec 2026)
 
 Mark's goal: Foundry should look and feel like Alchemy VTT in play, keeping Foundry's automation.
 Reference screenshots of Alchemy are in `~/Work/alchemy-reference/` (not in the repo).

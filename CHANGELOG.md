@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.11.0 — Alchemy-style stage
+
+Stage mode now lays out and restyles Foundry's own pieces, closer to how Alchemy VTT feels in
+play, instead of adding more widgets on top. Turning the stage off still leaves stock Foundry.
+
+- **Sheets open as cards.** Actor, item and journal sheets open in the middle of the screen at
+  the width the sheet was designed for, with the scene visible either side. Their buttons sit
+  in a small pill beside the card. Opening another sheet closes the first. They are still the
+  system's own sheets.
+- **Story / Tactical switch** at the top (GM). Tactical turns the stage off.
+- **Hide everything:** an eye button hides all panels so only the art shows.
+- **Dice bar:** d4 to d20 buttons at the bottom left; rolls go to chat as your character.
+- **Stage chat shows the system's own chat cards**, with their buttons working (Resist, Inflict
+  Harm and so on), instead of a compact total. Cards dim after a while rather than vanishing,
+  and the history stays: point at the chat to read back. It loads the last 20 messages.
+- The GM can delete messages from the stage chat with the trash button, and click a roll to
+  see its dice.
+- **Fixed:** with Dice So Nice, roll results in the stage chat stayed hidden.
+- Foundry's sidebar is restyled as a pill of tab icons above a rounded panel.
+
 ## 0.10.1 — Windows work on the stage
 
 - **Fixed: in stage mode, windows could not be closed with their X, and opened half off
