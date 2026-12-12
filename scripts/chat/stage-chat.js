@@ -28,7 +28,12 @@ export class StageChat extends HandlebarsApplicationMixin(ApplicationV2) {
     id: `${MODULE_ID}-chat`,
     classes: ["ar-stage-chat"],
     tag: "section",
-    window: { frame: false, positioned: false }
+    window: { frame: false, positioned: false },
+    // Core's own message buttons, which the real chat log handles for its copy of each card.
+    actions: {
+      deleteMessage: StageChat.#onDeleteMessage,
+      expandRoll: StageChat.#onExpandRoll
+    }
   };
 
   static PARTS = {
@@ -88,8 +93,9 @@ export class StageChat extends HandlebarsApplicationMixin(ApplicationV2) {
     if ( !this.rendered || !message?.visible ) return;
     const draw = (this.#drawn.get(message.id) ?? 0) + 1;
     this.#drawn.set(message.id, draw);
-    if ( isNew ) await waitForDice(message);
+    if ( isNew || message._dice3danimating ) await waitForDice(message);
     const entry = await this.#buildEntry(message);
+    revealDice(entry);
     if ( settled ) entry.classList.add("ar-settled");
     if ( !this.rendered || (this.#drawn.get(message.id) !== draw) ) return;
 
@@ -155,6 +161,19 @@ export class StageChat extends HandlebarsApplicationMixin(ApplicationV2) {
   /*  Interaction                                 */
   /* -------------------------------------------- */
 
+  /** The card's trash button, for those allowed to delete it (core only shows it to them). */
+  static async #onDeleteMessage(event, target) {
+    event.preventDefault();
+    const id = target.closest("[data-message-id]")?.dataset.messageId;
+    await game.messages.get(id)?.delete();
+  }
+
+  /** Click a roll to show its dice, as in the chat log. */
+  static #onExpandRoll(event, target) {
+    event.preventDefault();
+    target.classList.toggle("expanded");
+  }
+
   /** Enter sends through core's own chat processing (so /r, /w and the rest work); Shift + Enter is a new line. */
   async #onKeyDown(event) {
     const area = event.target.closest(".ar-chat-form textarea");
@@ -186,6 +205,18 @@ async function renderCore(message) {
     const p = document.createElement("p");
     p.textContent = message.alias ?? "";
     return p;
+  }
+}
+
+/**
+ * Dice So Nice hides a roll's result while its dice are in the air, and when they land it
+ * shows it again only in Foundry's own chat log. A card is drawn here once the dice have
+ * landed (or as history), so whatever it hid can be shown.
+ */
+function revealDice(entry) {
+  for ( const el of [entry, ...entry.querySelectorAll(".dsn-hide")] ) {
+    el.classList.remove("dsn-hide");
+    delete el.dataset.dsnAnimId;
   }
 }
 
