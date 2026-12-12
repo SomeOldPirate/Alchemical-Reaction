@@ -17,8 +17,20 @@ const CARD_DOCUMENTS = new Set(["Actor", "Item", "JournalEntry", "JournalEntryPa
 /** Gap round the card and between the card and the party strip, in pixels. */
 const EDGE = 16;
 
-/** The card's width: a third of the screen, within reason. */
-const cardWidth = () => Math.round(Math.min(760, Math.max(520, window.innerWidth * 0.34)));
+/** Room kept beside the card for its button column. */
+const BESIDE = 56;
+
+/**
+ * The card's width: the width the sheet was designed for, so its layout is never squeezed;
+ * a third of the screen, within reason, for a sheet that sizes itself. Never wider than the
+ * screen leaves room for.
+ */
+function cardWidth(app) {
+  const own = Number(app.options?.position?.width);
+  const fallback = Math.min(760, Math.max(520, window.innerWidth * 0.34));
+  const width = (Number.isFinite(own) && (own > 0)) ? own : fallback;
+  return Math.round(Math.min(width, window.innerWidth - (2 * (EDGE + BESIDE))));
+}
 
 /** The open card, if any. */
 let current = null;
@@ -31,8 +43,8 @@ function isCardApp(app) {
 }
 
 /** Where a card sits: centred, below the mode switch, down to the party strip. */
-function cardRect() {
-  const width = cardWidth();
+function cardRect(app) {
+  const width = cardWidth(app);
   const modeSwitch = document.querySelector(`#${MODULE_ID}-stage-bar .ar-mode-switch`);
   const top = modeSwitch ? Math.round(modeSwitch.getBoundingClientRect().bottom + (EDGE / 2)) : EDGE;
   const strip = document.getElementById(`${MODULE_ID}-party-strip`);
@@ -50,7 +62,7 @@ function cardRect() {
 export function onRenderApplication(app, element, context, options) {
   if ( !onStage() || !isCardApp(app) || !options.isFirstRender ) return;
   element.classList.add(CARD_CLASS);
-  app.setPosition(cardRect());
+  app.setPosition(cardRect(app));
   if ( current && (current !== app) && current.rendered ) current.close();
   current = app;
 }
