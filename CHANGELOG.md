@@ -1,14 +1,25 @@
 # Changelog
 
-## 0.9.1 — Stage placement fix
+## 0.9.2 — Stage view renders
 
-- **Fixed:** on some worlds the stage appeared shifted down and to the right, at the size of
-  the canvas rather than the window, with a black band above it; the GM palette could be
-  missing. The stage, party strip, chat and palette were inserted next to `#board`, so when
-  Foundry keeps the canvas inside a container (one with a transform or containment, which
-  makes it the frame for fixed elements) they were drawn inside that container. Every layer
-  is now a direct child of `<body>`, placed after whatever holds the canvas, so it always
-  covers the window. One shared helper (`scripts/layers.js`) now does this for all four.
+- **Fixed: stage view never rendered.** Foundry requires each template part to render
+  exactly one element, and the stage's template had three side by side, so rendering failed
+  ("Template part "stage" must render a single HTML element"). The page switched into stage
+  mode around a stage that wasn't there: Foundry's own canvas showed through, the scene
+  looked shifted, and the party strip, stage chat and GM palette (rendered after the stage)
+  never appeared. The template now has a single root.
+- **Fixed:** the mood editor could fail the same way if its mood was deleted while it was
+  open.
+- **Tests:** the test pages now enforce Foundry's one-element rule and treat any page error as
+  a failure; before, they quietly accepted what Foundry rejects, which is how this got through.
+
+## 0.9.1 — Layer placement hardening
+
+- The stage, party strip, chat and palette are now always direct children of `<body>`, placed
+  after whatever holds the canvas, through one shared helper (`scripts/layers.js`). This keeps
+  them covering the window even if Foundry wraps the canvas in a container. It was released
+  as the fix for the shifted stage, but that diagnosis was wrong: the real cause is fixed in
+  0.9.2.
 
 ## 0.9.0 — Round 9: CBR+PNK, Blades in the Dark and Vaesen
 

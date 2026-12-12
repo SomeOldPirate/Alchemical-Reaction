@@ -59,6 +59,12 @@
     user-select: none;
   }
 
+  /* The template's single root (Foundry renders each part as one element). */
+  .ar-stage-view .ar-stage-frame {
+    position: absolute;
+    inset: 0;
+  }
+
   .ar-stage-view .ar-stage-layers {
     position: absolute;
     inset: 0;
