@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.12.0 — Docked layout
 
 Layout closer to Alchemy's: the bottom of the scene is clear except for the dice, and the
 GM's tools are docked on the right.
