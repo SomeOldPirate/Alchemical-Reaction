@@ -14,6 +14,7 @@ export const SETTINGS = Object.freeze({
   STAGE_ACTIVE: "stageActive",
   FORCE_PLAYER_STAGE: "forcePlayerStage",
   PLAYER_SIDEBAR: "playerSidebar",
+  PLAYER_DICE: "playerDice",
   CROSSFADE_DURATION: "crossfadeDuration",
   MAPPING_OVERRIDE: "mappingOverride",
   PARTY_ROSTER: "partyRoster",

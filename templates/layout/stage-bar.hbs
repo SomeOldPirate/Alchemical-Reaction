@@ -8,19 +8,29 @@
             data-tooltip="{{#if bare}}{{localize "ALCHEMICAL_REACTION.StageBar.ShowAll"}}{{else}}{{localize "ALCHEMICAL_REACTION.StageBar.HideAll"}}{{/if}}">
       <i class="fa-solid {{#if bare}}fa-eye{{else}}fa-eye-slash{{/if}}" inert></i>
     </button>
+    <button type="button" class="ar-mode-icon ar-player-dice{{#unless playerDice}} ar-off{{/unless}}" data-action="togglePlayerDice" aria-pressed="{{playerDice}}"
+            data-tooltip="{{#if playerDice}}{{localize "ALCHEMICAL_REACTION.StageBar.HidePlayerDice"}}{{else}}{{localize "ALCHEMICAL_REACTION.StageBar.ShowPlayerDice"}}{{/if}}">
+      <i class="fa-solid fa-dice" inert></i>
+    </button>
   </nav>
   {{/if}}
   <nav class="ar-dice-bar" aria-label="{{localize "ALCHEMICAL_REACTION.StageBar.Dice"}}">
+    {{#if showDice}}
     {{#each dice}}
     <button type="button" data-action="rollDie" data-faces="{{faces}}"
             data-tooltip="{{localize "ALCHEMICAL_REACTION.StageBar.Roll" die=label}}" aria-label="{{localize "ALCHEMICAL_REACTION.StageBar.Roll" die=label}}">
       <span>{{label}}</span>
     </button>
     {{/each}}
+    {{/if}}
     {{#unless isGM}}
     <button type="button" class="ar-mode-icon" data-action="toggleBare" aria-pressed="{{bare}}"
             data-tooltip="{{#if bare}}{{localize "ALCHEMICAL_REACTION.StageBar.ShowAll"}}{{else}}{{localize "ALCHEMICAL_REACTION.StageBar.HideAll"}}{{/if}}">
       <i class="fa-solid {{#if bare}}fa-eye{{else}}fa-eye-slash{{/if}}" inert></i>
+    </button>
+    <button type="button" class="ar-mode-icon ar-log-out" data-action="logOut"
+            data-tooltip="{{localize "ALCHEMICAL_REACTION.StageBar.LogOut"}}" aria-label="{{localize "ALCHEMICAL_REACTION.StageBar.LogOut"}}">
+      <i class="fa-solid fa-right-from-bracket" inert></i>
     </button>
     {{/unless}}
   </nav>

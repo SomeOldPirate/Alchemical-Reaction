@@ -1,4 +1,4 @@
-import { BODY_CLASSES, MODULE_ID, modulePath } from "../constants.js";
+import { BODY_CLASSES, MODULE_ID, SETTINGS, getSetting, modulePath } from "../constants.js";
 import { insertLayer } from "../layers.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -14,6 +14,8 @@ const DICE = [4, 6, 8, 10, 12, 20];
  *   Shift + S, which brings the stage back).
  * - The eye hides everything on the stage but the art, and this switch, until pressed again.
  * - Each die rolls one of itself to chat, as the user's own character if they have one.
+ *   The GM can hide the dice from players (the dice button beside the eye, or the setting).
+ * - Players without the sidebar get a log out button, since the sidebar's is out of reach.
  */
 export class StageBar extends HandlebarsApplicationMixin(ApplicationV2) {
   constructor({ onTactical, ...options } = {}) {
@@ -31,7 +33,9 @@ export class StageBar extends HandlebarsApplicationMixin(ApplicationV2) {
     actions: {
       tactical: StageBar.#onTacticalClick,
       toggleBare: StageBar.#onToggleBare,
-      rollDie: StageBar.#onRollDie
+      rollDie: StageBar.#onRollDie,
+      togglePlayerDice: StageBar.#onTogglePlayerDice,
+      logOut: () => game.logOut()
     }
   };
 
@@ -45,6 +49,8 @@ export class StageBar extends HandlebarsApplicationMixin(ApplicationV2) {
     context.dice = DICE.map(faces => ({ faces, label: `d${faces}` }));
     context.bare = document.body.classList.contains(BODY_CLASSES.BARE);
     context.isGM = game.user.isGM;
+    context.playerDice = getSetting(SETTINGS.PLAYER_DICE);
+    context.showDice = context.isGM || context.playerDice;
     return context;
   }
 
@@ -66,6 +72,11 @@ export class StageBar extends HandlebarsApplicationMixin(ApplicationV2) {
   static #onToggleBare() {
     document.body.classList.toggle(BODY_CLASSES.BARE);
     this.render();
+  }
+
+  static #onTogglePlayerDice() {
+    if ( !game.user.isGM ) return;
+    game.settings.set(MODULE_ID, SETTINGS.PLAYER_DICE, !getSetting(SETTINGS.PLAYER_DICE));
   }
 
   static async #onRollDie(event, target) {

@@ -1149,6 +1149,23 @@
 
   .ar-stage-bar .ar-dice-bar button:hover { color: var(--ar-accent); }
 
+  /* The GM's switch for the players' dice bar: struck through while it is hidden. */
+  .ar-stage-bar .ar-player-dice { color: var(--ar-text); }
+  .ar-stage-bar .ar-player-dice.ar-off { color: var(--ar-muted); opacity: 0.55; }
+  .ar-stage-bar .ar-player-dice { position: relative; }
+  .ar-stage-bar .ar-player-dice.ar-off::after {
+    content: "";
+    position: absolute;
+    left: 25%;
+    right: 25%;
+    top: 50%;
+    border-top: 2px solid currentColor;
+    transform: rotate(-45deg);
+  }
+
+  /* Log out, for players whose sidebar (and its Log Out) is hidden. */
+  body:not(.ar-stage-hide-sidebar) .ar-stage-bar .ar-log-out { display: none; }
+
   /* Hide everything but the art (the eye button). */
   :is(.ar-party-strip, .ar-stage-chat, .ar-palette) { transition: opacity 0.3s ease; }
 

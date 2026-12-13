@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.1 — Log out, and the GM's dice switch
+
+- **Log out for players.** Players without the sidebar (where Foundry keeps its Log Out) get a
+  log out button at the end of the dice bar.
+- **Hide the dice bar from players.** A new world setting, "Players see the dice bar" (on by
+  default). The GM can also flip it during play with the dice button beside the eye at the
+  top; it is struck through while the dice are hidden. The GM always keeps the dice.
+
 ## 0.12.0 — Docked layout
 
 Layout closer to Alchemy's: the bottom of the scene is clear except for the dice, and the

@@ -199,6 +199,16 @@ function registerSettings() {
     onChange: restartChat
   });
 
+  game.settings.register(MODULE_ID, SETTINGS.PLAYER_DICE, {
+    name: `${L}.Settings.PlayerDice.Name`,
+    hint: `${L}.Settings.PlayerDice.Hint`,
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true,
+    onChange: () => stageBar?.render()
+  });
+
   game.settings.register(MODULE_ID, SETTINGS.CHAT_MODE, {
     name: `${L}.Settings.ChatMode.Name`,
     hint: `${L}.Settings.ChatMode.Hint`,

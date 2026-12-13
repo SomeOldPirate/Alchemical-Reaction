@@ -50,6 +50,10 @@
       "Accent": {
         "Name": "Stage accent colour",
         "Hint": "Highlights, filled boxes and active choices on the stage, party strip, chat and GM palette. Leave empty for the default gold. Everything else follows Foundry's light or dark interface (Configure Settings → User Interface), or the system's own stage theme if it provides one."
+      },
+      "PlayerDice": {
+        "Name": "Players see the dice bar",
+        "Hint": "Show the dice bar at the bottom of the stage to players. The GM always has it, and can also switch this with the dice button beside the eye at the top."
       }
     },
     "Keybindings": {
@@ -279,7 +283,10 @@
       "HideAll": "Hide everything but the scene",
       "ShowAll": "Show the stage controls again",
       "Dice": "Dice",
-      "Roll": "Roll a {die}"
+      "Roll": "Roll a {die}",
+      "HidePlayerDice": "Players see the dice bar: click to hide it from them",
+      "ShowPlayerDice": "The dice bar is hidden from players: click to show it",
+      "LogOut": "Log out"
     }
   }
 }
