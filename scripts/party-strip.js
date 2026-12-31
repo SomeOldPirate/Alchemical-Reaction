@@ -264,7 +264,7 @@ export class PartyStrip extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** Open the system's own sheet. */
   static #onOpenSheet(event, target) {
-    PartyStrip.#actorFor(target)?.sheet?.render({ force: true });
+    openSheet(PartyStrip.#actorFor(target));
   }
 
   /** Run one of the mapping's actions. */
@@ -288,7 +288,7 @@ export class PartyStrip extends HandlebarsApplicationMixin(ApplicationV2) {
       {
         label: `${L}.OpenSheet`,
         icon: "fa-solid fa-id-card",
-        onClick: (event, target) => actorOf(target)?.sheet?.render({ force: true })
+        onClick: (event, target) => openSheet(actorOf(target))
       },
       {
         label: `${L}.Remove`,
@@ -447,4 +447,16 @@ function decorateStat(stat, index, pulseElapsed) {
   }
   s.nudgeable = s.valid && s.editable && s.isNumeric;
   return s;
+}
+
+/**
+ * Open an actor's sheet exactly as the Actors sidebar does: the sheet keeps its own size and
+ * the position the user last left it at. Never pass position options here.
+ * @param {Actor} [actor]
+ */
+function openSheet(actor) {
+  const sheet = actor?.sheet;
+  if ( !sheet ) return;
+  if ( sheet.rendered ) sheet.bringToFront();
+  else sheet.render({ force: true });
 }

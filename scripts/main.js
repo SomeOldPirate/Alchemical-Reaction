@@ -14,7 +14,6 @@ import { MoodEditor } from "./moods/editor.js";
 import { GMPalette } from "./palette/palette.js";
 import { StageChat } from "./chat/stage-chat.js";
 import { StageBar } from "./layout/stage-bar.js";
-import { onCloseApplication, onRenderApplication, releaseCards } from "./layout/card-windows.js";
 import { getTheme, holdTheme, refreshTheme, registerTheme, releaseTheme } from "./theme/themes.js";
 
 const L = "ALCHEMICAL_REACTION";
@@ -125,7 +124,6 @@ async function applyStageState({ titleCard = false, moodChanged = false } = {}) 
   if ( !show ) {
     const closing = [stageBar, palette, stageChat, partyStrip, stageView];
     stageBar = palette = stageChat = partyStrip = stageView = null;
-    releaseCards();
     await Promise.all(closing.map(app => app?.close({ animate: false })));
     return;
   }
@@ -433,8 +431,6 @@ Hooks.on("updateLevel", level => {
 });
 
 Hooks.on("renderSceneConfig", onRenderSceneConfig);
-Hooks.on("renderApplicationV2", onRenderApplication);
-Hooks.on("closeApplicationV2", onCloseApplication);
 
 // A one-click way into the moods for the GM, beside the token tools.
 Hooks.on("getSceneControlButtons", controls => {

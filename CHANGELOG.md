@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Sheets open as normal Foundry windows again.** Clicking a character in the party bar
+  opens its sheet exactly as the Actors sidebar does: at the sheet's own size, where you last
+  left it, draggable and resizable. If it is already open it is brought to the front. The
+  module no longer moves, resizes or restyles any window it does not own, so the centred
+  "card" sheets and image cards from 0.11 are gone.
+
 ## 0.12.1 — Log out, and the GM's dice switch
 
 - **Log out for players.** Players without the sidebar (where Foundry keeps its Log Out) get a

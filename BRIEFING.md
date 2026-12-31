@@ -153,9 +153,9 @@ Reference screenshots of Alchemy are in `~/Work/alchemy-reference/` (not in the 
 The idea: stage mode lays out and restyles Foundry's own pieces instead of adding more
 widgets on top. First cut, all scoped to `body.ar-stage`:
 
-- `scripts/layout/card-windows.js`: actor, item and journal sheets open as one card in the
-  middle (scene visible either side), header buttons in a pill beside it; opening another
-  closes the first. Still the system's own sheet.
+- (Removed after 0.12.1: `card-windows.js` centred sheets as cards. Rule now: the module never
+  positions, resizes or styles windows it doesn't own; the party bar opens sheets with
+  `sheet.rendered ? bringToFront() : render({ force: true })`, no position options.)
 - `scripts/layout/stage-bar.js` + `templates/layout/stage-bar.hbs`: Story / Tactical switch at
   top centre (GM; Tactical = stage off), an eye that hides everything but the art, and a
   d4–d20 dice bar bottom-left under the stage chat.
