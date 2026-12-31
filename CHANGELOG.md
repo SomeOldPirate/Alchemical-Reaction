@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.12.2 — Sheets open as Foundry windows
 
 - **Sheets open as normal Foundry windows again.** Clicking a character in the party bar
   opens its sheet exactly as the Actors sidebar does: at the sheet's own size, where you last
